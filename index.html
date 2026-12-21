@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>133 STUDIO</title>
+<meta name="description" content="Graphic & Exhibition Design — 133 STUDIO">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="133 STUDIO">
+<meta property="og:title" content="133 STUDIO">
+<meta property="og:description" content="Graphic & Exhibition Design">
+<meta property="og:url" content="https://133studio.co.kr/">
+<meta property="og:image" content="https://133studio.co.kr/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{color-scheme:light;--ink:#141414;--yel:#ffd400;--mute:#7a7a7a}
+*{box-sizing:border-box;margin:0;min-width:0}
+html,body{height:100%;overflow:hidden;background:#fff;color:var(--ink);font:14px/1.45 Pretendard,"Apple SD Gothic Neo",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#stage{position:fixed;inset:0}
+#stage canvas{display:block;width:100%;height:100%}
+#veil{position:fixed;inset:0;background:#fff;z-index:20;transition:opacity 1.2s;display:grid;place-items:center}
+#veil .ld{display:flex;flex-direction:column;align-items:center;gap:14px;font-size:11px;font-weight:600;letter-spacing:.12em;color:#9a9a9a;transition:opacity .4s}
+#veil .ld i{display:block;width:120px;height:1px;background:#e6e6e6;position:relative;overflow:hidden}
+#veil .ld i::after{content:"";position:absolute;inset:0;width:40%;background:#141414;animation:ld 1.1s ease-in-out infinite}
+@keyframes ld{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+#veil.slow .ld b::after{content:" — 연결이 느립니다. 잠시 후 새로고침해 주세요";font-weight:400;letter-spacing:0}
+#still{position:fixed;inset:0;display:none;background:#e9e9e9 url(works/fb_wide.jpg) center/cover no-repeat}
+@media (max-aspect-ratio:4/5){#still{background-image:url(works/fb_tall.jpg)}}
+body.nogl #still{display:block}
+body.nogl #type,body.nogl #replay,body.nogl #enter{display:none}
+body.nogl{cursor:pointer}
+#veil.off{opacity:0;pointer-events:none}
+#grain{position:fixed;inset:-50%;pointer-events:none;z-index:5;opacity:.07;mix-blend-mode:multiply;animation:gr .9s steps(4) infinite}
+@keyframes gr{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}}
+#type{position:fixed;inset:0;z-index:6;pointer-events:none}
+#type svg{position:absolute;display:block;fill:#0b0b0b;shape-rendering:geometricPrecision}
+#type svg.px{shape-rendering:crispEdges}
+#replay{position:fixed;top:clamp(14px,2vw,24px);right:clamp(16px,2.6vw,36px);z-index:11;width:28px;height:28px;padding:5px;border:0;background:none;color:#111;opacity:.7;cursor:pointer;transition:opacity .2s,transform .4s}
+#replay:hover{opacity:1}
+#replay:active{transform:rotate(-40deg)}
+#replay svg{display:block;width:100%;height:100%}
+.foot{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:14px clamp(16px,2.6vw,36px) 18px;font-size:12px;font-weight:600;line-height:1.3;opacity:0;transition:opacity 1s 1.6s}
+.foot span:nth-child(2){text-align:center}
+.foot span:nth-child(3){text-align:right}
+.foot small{display:block;font-weight:400;color:var(--mute)}
+body.ready .foot{opacity:1}
+@media(max-width:600px){.foot{grid-template-columns:1fr 1fr}.foot span:nth-child(2){display:none}}
+/* 소개 한 줄 + 작업 보러가기 */
+#enter{position:fixed;left:0;top:0;z-index:7;width:240px;height:44px;transform-origin:0 0;display:grid;place-items:center;color:#fff;font-size:27px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .8s;cursor:pointer}
+#enter.on{opacity:.88;pointer-events:auto}
+#enter.hot{opacity:1}
+body.live #type svg{pointer-events:auto;cursor:pointer}
+body.hot{cursor:pointer}
+#footGo{display:inline-flex;flex-direction:column;align-items:flex-end;gap:5px;color:var(--mute);text-decoration:none;font-size:12px;font-weight:400}
+#footGo svg{width:64px;height:10px;fill:none;stroke:currentColor;stroke-width:1;transition:transform .3s}
+#footGo:hover{color:#141414}
+#footGo:hover svg{transform:translateX(5px)}
+/* 장면 전환 */
+#fade{position:fixed;inset:0;z-index:60;background:#000;opacity:0;pointer-events:none}
+/* 작업물 화면 */
+#haze{position:fixed;inset:0;z-index:29;pointer-events:none;background:rgba(250,250,248,0);backdrop-filter:blur(0px) saturate(1);-webkit-backdrop-filter:blur(0px) saturate(1);transition:background 1.4s ease,backdrop-filter 1.4s ease,-webkit-backdrop-filter 1.4s ease}
+#haze.on{background:rgba(250,250,248,.26);backdrop-filter:blur(9px) saturate(.9);-webkit-backdrop-filter:blur(9px) saturate(.9)}
+#works{position:fixed;inset:0;z-index:30;display:grid;grid-template-columns:clamp(170px,14vw,220px) minmax(0,1fr);--mute:#4a4a4a}
+/* 차례로 등장: 사이드바 → 위쪽 정보 → 카드 한 장씩 (나갈 때는 지연 없이 빠르게) */
+#works .side,#works .pane-head,#works .bar,#works .card,#works .contact{opacity:0;transition:opacity .45s ease,transform .45s ease}
+#works .side{transform:translateX(-14px)}
+#works .card,#works .contact{transform:translateY(22px)}
+#works.in .side,#works.in .pane-head,#works.in .bar,#works.in .card,#works.in .contact{opacity:1;transform:none;transition-duration:.8s;transition-timing-function:cubic-bezier(.2,.8,.2,1)}
+#works.in .side{transition-delay:.95s}
+#works.in .pane-head,#works.in .bar{transition-delay:1.2s}
+#works.in .contact{transition-delay:0s}
+#works.in .card{transition-delay:calc(1.15s + var(--d,0) * .12s)}
+#works[hidden]{display:none}
+.side{display:flex;flex-direction:column;gap:22px;padding:24px 14px 20px;border-right:1px solid rgba(20,20,20,.12)}
+.side .logo{margin-left:8px}
+.side .logo{display:block;width:58px}
+.side .logo svg{display:block;width:100%;height:auto}
+.side nav{display:flex;flex-direction:column;gap:4px;margin-top:10px;padding-top:16px;border-top:1px solid rgba(20,20,20,.12)}
+.side nav button{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:9px 11px;border:1px solid transparent;border-radius:10px;font-size:15px;font-weight:500;letter-spacing:-.01em;color:rgba(20,20,20,.55);transition:color .2s,background .2s,border-color .2s}
+.side nav button small{font-size:12px;font-weight:400;color:var(--mute)}
+.side .sub{display:flex;flex-direction:column;gap:2px;margin:2px 0 6px 14px;padding-left:8px;border-left:1px solid rgba(20,20,20,.16);overflow:hidden;max-height:120px;transition:max-height .35s ease,opacity .3s}
+.side .sub.closed{max-height:0;opacity:0;margin-top:0;margin-bottom:0}
+.side .sub button{padding:7px 10px;font-size:14px}
+.card.wide{width:min(calc(var(--th) * var(--ar)),58vw)}
+.thumb .ph-in{position:absolute;inset:0;display:grid;place-items:center;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:rgba(0,0,0,.35)}
+.d-info dd a{color:#141414;text-underline-offset:3px}
+.d-info dd .soon{color:var(--mute)}
+@media (max-width:700px){
+  #works .side{flex-wrap:wrap}
+  #works .side nav{flex-wrap:wrap;justify-content:flex-end}
+  .side .sub{order:9;flex-direction:row;width:100%;margin:6px 0 0;padding:0;border:0;max-height:60px}
+  .side .sub.closed{max-height:0}
+  .side .sub button{padding:5px 10px;font-size:13px}
+  .card.wide{width:86vw}
+}
+.side nav button:hover{color:#141414;background:rgba(255,255,255,.18)}
+.side nav button.on{color:#141414;background:rgba(255,255,255,.34);border-color:rgba(255,255,255,.6)}
+.side .side-foot{margin-top:auto;padding:0 8px;font-size:12px;line-height:1.55;color:var(--mute)}
+.side .side-foot b{display:block;color:#141414;font-weight:500}
+.main{position:relative;display:flex;flex-direction:column;overflow:hidden}
+.pane{position:absolute;inset:0;display:flex;flex-direction:column;transition:opacity .45s}
+.pane.off{opacity:0;pointer-events:none}
+.pane-head{display:flex;justify-content:space-between;align-items:baseline;padding:clamp(22px,2.6vw,36px) clamp(22px,2.6vw,36px) 0;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.pane-head span:last-child{font-variant-numeric:tabular-nums;color:var(--mute)}
+.track{flex:1;display:flex;align-items:center;gap:clamp(18px,2vw,32px);padding:0 clamp(22px,2.6vw,36px);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;cursor:grab;user-select:none}
+.track::-webkit-scrollbar{display:none}
+.track.drag{cursor:grabbing}
+.card{flex:0 0 auto;--th:clamp(300px,calc(100vh - 250px),660px);width:calc(var(--th) * var(--ar,.8))}
+.card:last-child{margin-right:clamp(22px,2.6vw,36px)}
+.thumb{position:relative;aspect-ratio:var(--ar,.8);overflow:hidden;background:#e9e7e2}
+.thumb img,.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.card:hover .thumb img{transform:scale(1.015)}
+.thumb img{transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.ph.hero{aspect-ratio:auto!important;height:min(78vh,900px);background:#eeede9!important}
+.ph.hero img{object-fit:contain;padding:clamp(16px,2.4vw,32px)}
+@media (max-width:700px){.ph.hero{height:62dvh}.ph.hero img{padding:14px}}
+.thumb span{position:absolute;left:14px;bottom:8px;font-size:clamp(64px,7vw,110px);font-weight:800;letter-spacing:-.06em;line-height:1;color:rgba(0,0,0,.12);transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.card:hover .thumb span{transform:translateY(-6px)}
+.thumb em{position:absolute;right:12px;top:10px;font-style:normal;font-size:11px;font-weight:600;letter-spacing:.06em;color:rgba(0,0,0,.4)}
+.t2{background:#d8d4cb}.t3{background:#141414}.t3 span,.t3 em{color:rgba(255,255,255,.22)}.t4{background:var(--yel)}.t5{background:#cfcbc3}
+.card h3{margin-top:12px;font-size:15px;font-weight:500;letter-spacing:-.01em}
+.card p{margin-top:2px;font-size:12px;color:var(--mute)}
+.bar{height:2px;margin:0 clamp(22px,2.6vw,36px) clamp(22px,2.6vw,36px);background:#ececec}
+.bar i{display:block;height:100%;width:20%;background:#141414;transform-origin:left}
+/* 상세 팝업 */
+.card{cursor:pointer}
+#detail{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(250,250,248,.5);backdrop-filter:blur(14px) saturate(.9);-webkit-backdrop-filter:blur(14px) saturate(.9);opacity:0;pointer-events:none;transition:opacity .4s}
+#detail.on{opacity:1;pointer-events:auto}
+.sheet{position:relative;width:min(1320px,92vw);height:90vh;background:#fff;border:1px solid #e4e4e4;overflow:auto;overscroll-behavior:contain;transform:translateY(24px) scale(.97);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+#detail.on .sheet{transform:none}
+.x{position:sticky;top:0;z-index:3;display:flex;justify-content:flex-end;height:0}
+.x button{all:unset;cursor:pointer;margin:14px 14px 0 0;width:40px;height:40px;display:grid;place-items:center;background:#fff;border:1px solid #e4e4e4;font-size:18px;line-height:1}
+.x button:hover{background:#141414;color:#fff}
+.d-in{padding:clamp(18px,2.4vw,32px)}
+.ph{position:relative;width:100%;background:var(--bg,#e9e7e2);cursor:zoom-in;overflow:hidden}
+.ph span{position:absolute;left:14px;bottom:12px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:rgba(0,0,0,.38)}
+.ph.dark span{color:rgba(255,255,255,.4)}
+.ph::after{content:"↗";position:absolute;right:12px;top:10px;font-size:14px;color:rgba(0,0,0,.35);opacity:0;transition:opacity .2s}
+.ph.dark::after{color:rgba(255,255,255,.5)}
+.ph:hover::after{opacity:1}
+.d-head{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 20px;margin:clamp(26px,3.4vw,48px) 0 clamp(26px,3vw,44px)}
+.d-head h2{grid-column:1/span 8;font-size:clamp(40px,5.4vw,84px);font-weight:800;letter-spacing:-.045em;line-height:.92}
+.d-head p{grid-column:9/-1;align-self:end;font-size:15px;line-height:1.6}
+.d-body{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 20px;border-top:1px solid #141414;padding-top:20px}
+.d-info{grid-column:1/span 4;position:sticky;top:20px;align-self:start}
+.d-info dl{display:grid;grid-template-columns:88px minmax(0,1fr);font-size:13px}
+.d-info dt,.d-info dd{padding:9px 0;border-bottom:1px solid #ececec}
+.d-info dt{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding-top:11px}
+.d-info .txt{margin-top:26px;display:grid;gap:14px;font-size:14px;line-height:1.7;color:#2a2a2a}
+.d-info .txt b{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#141414;margin-bottom:2px}
+.d-info .cred{margin-top:26px;font-size:12px;color:var(--mute)}
+.d-imgs{grid-column:5/-1;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.d-imgs .ph.w{grid-column:1/-1}
+.d-nav{display:grid;grid-template-columns:1fr 1fr;margin-top:clamp(40px,5vw,72px);border-top:1px solid #141414}
+.d-nav button{all:unset;cursor:pointer;padding:20px 0 6px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.d-nav button b{display:block;margin-top:4px;font-size:clamp(20px,2vw,28px);letter-spacing:-.02em;text-transform:none;color:#141414}
+.d-nav button:last-child{text-align:right}
+.d-nav button:hover b{text-decoration:underline;text-underline-offset:5px}
+/* 크게 보기 */
+#lb{position:fixed;inset:0;z-index:50;background:rgba(12,12,12,.94);display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .3s}
+#lb.on{opacity:1;pointer-events:auto}
+#lb .stage{position:relative}
+#lb .stage .ph{cursor:default}
+#lb .stage .ph::after{display:none}
+#lb .cnt{position:absolute;left:24px;top:20px;color:#fff;font-size:12px;font-weight:600;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+#lb .cap{position:absolute;left:24px;bottom:20px;color:rgba(255,255,255,.7);font-size:12px}
+#lb button{all:unset;cursor:pointer;position:absolute;color:#fff;font-size:22px;width:48px;height:48px;display:grid;place-items:center;opacity:.7}
+#lb button:hover{opacity:1}
+#lb .lx{top:12px;right:14px}
+#lb .lp{left:12px;top:50%;transform:translateY(-50%)}
+#lb .ln{right:12px;top:50%;transform:translateY(-50%)}
+/* ---------- 휴대폰 ---------- */
+@media (max-width:700px){
+  #works{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  #works .side{flex-direction:row;align-items:center;gap:12px;padding:12px 14px;border-right:0;border-bottom:1px solid rgba(20,20,20,.12);transform:translateY(-10px)}
+  #works .side .logo{width:30px;margin-left:2px}
+  #works .side nav{flex-direction:row;gap:4px;margin:0 0 0 auto;padding:0;border:0}
+  #works .side nav button{padding:7px 11px;gap:8px;font-size:14px}
+  #works .side .side-foot{display:none}
+  .pane-head{padding:14px 16px 0}
+  .track{padding:0 16px;scroll-snap-type:x mandatory;cursor:auto}
+  .card{width:min(80vw,calc((100dvh - 230px) * var(--ar,.8)));scroll-snap-align:center}
+  .card:last-child{margin-right:16px}
+  .bar{margin:0 16px 22px}
+  .contact{padding:0 16px}
+  .contact dl{grid-column:1/-1;grid-template-columns:96px minmax(0,1fr)}
+  /* 상세: 전체 화면 시트, 한 줄 구성 */
+  .sheet{width:100vw;height:100dvh;border:0;transform:translateY(40px)}
+  .d-head{display:block}
+  .d-head p{margin-top:14px}
+  .d-body{display:block}
+  .d-info{position:static}
+  .d-imgs{grid-template-columns:1fr;margin-top:26px}
+  .d-imgs .ph{grid-column:1/-1}
+  #lb .lp,#lb .ln{display:none}
+}
+/* 연락처 */
+.contact{flex:1;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));align-content:center;gap:0 20px;padding:0 clamp(22px,2.6vw,36px)}
+.contact h2{grid-column:1/-1;font-size:clamp(64px,9vw,150px);font-weight:800;letter-spacing:-.05em;line-height:.9;margin-bottom:clamp(28px,4vw,56px)}
+.contact dl{grid-column:1/span 9;display:grid;grid-template-columns:140px minmax(0,1fr);border-top:1px solid #141414}
+.contact dt,.contact dd{padding:16px 0;border-bottom:1px solid rgba(20,20,20,.14);font-size:15px}
+.contact dt{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding-top:19px}
+.contact dd{color:#141414}
+.contact dd a{color:inherit;text-underline-offset:4px}
+.contact dd.tbd{color:rgba(20,20,20,.5)}
+</style>
+<div id="still" role="img" aria-label="133 STUDIO 전시공간 첫 화면"></div>
+<div id="stage"></div>
+<div id="grain"></div>
+<div id="type" aria-label="133 STUDIO"></div>
+<button id="replay" aria-label="다시보기" title="다시보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4.5h-4.5"/></svg></button>
+<div class="foot">
+  <span>Graphic &amp; Exhibition Design<small>133 STUDIO</small></span>
+  <span>Est. 2026<small>Based in Korea</small></span>
+  <span><a href="#" id="footGo">View Works<svg viewBox="0 0 64 10" aria-hidden="true"><path d="M0 5H63M58 1L63 5L58 9"/></svg></a></span>
+</div>
+<div id="enter" role="button" aria-label="작업 보러가기">View Works</div>
+
+<section id="works" hidden aria-label="작업물">
+  <aside class="side">
+    <a class="logo" href="#" id="toHome" aria-label="133 STUDIO 첫 화면으로"><svg viewBox="19.66 40.54 73.00 101.44" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="#111" d="M 49.72 136 L 48.15 136 L 48.15 134.42 L 49.72 134.42 Z M 49.72 136 "/><path fill="#111" d="M 51.29 134.36 L 49.72 134.36 L 49.72 132.79 L 51.29 132.79 Z M 51.29 134.36 "/><path fill="#111" d="M 52.87 134.36 L 51.29 134.36 L 51.29 132.79 L 52.87 132.79 Z M 52.87 134.36 "/><path fill="#111" d="M 54.44 134.36 L 52.87 134.36 L 52.87 132.79 L 54.44 132.79 Z M 54.44 134.36 "/><path fill="#111" d="M 51.30 137.57 L 49.73 137.57 L 49.73 136 L 51.30 136 Z M 51.30 137.57 "/><path fill="#111" d="M 52.87 137.57 L 51.29 137.57 L 51.29 136 L 52.87 136 Z M 52.87 137.57 "/><path fill="#111" d="M 54.47 139.14 L 52.90 139.14 L 52.90 137.57 L 54.47 137.57 Z M 54.47 139.14 "/><path fill="#111" d="M 49.75 140.71 L 48.18 140.71 L 48.18 139.14 L 49.75 139.14 Z M 49.75 140.71 "/><path fill="#111" d="M 51.32 140.71 L 49.75 140.71 L 49.75 139.14 L 51.32 139.14 Z M 51.32 140.71 "/><path fill="#111" d="M 52.89 140.71 L 51.32 140.71 L 51.32 139.14 L 52.89 139.14 Z M 52.89 140.71 "/><path fill="#111" d="M 57.73 134.36 L 56.16 134.36 L 56.16 132.79 L 57.73 132.79 Z M 57.73 134.36 "/><path fill="#111" d="M 59.30 134.36 L 57.73 134.36 L 57.73 132.79 L 59.30 132.79 Z M 59.30 134.36 "/><path fill="#111" d="M 60.87 134.36 L 59.30 134.36 L 59.30 132.79 L 60.87 132.79 Z M 60.87 134.36 "/><path fill="#111" d="M 62.44 134.36 L 60.87 134.36 L 60.87 132.79 L 62.44 132.79 Z M 62.44 134.36 "/><path fill="#111" d="M 60.09 135.93 L 58.51 135.93 L 58.51 134.36 L 60.09 134.36 Z M 60.09 135.93 "/><path fill="#111" d="M 60.09 137.50 L 58.51 137.50 L 58.51 135.93 L 60.09 135.93 Z M 60.09 137.50 "/><path fill="#111" d="M 60.09 139.08 L 58.51 139.08 L 58.51 137.50 L 60.09 137.50 Z M 60.09 139.08 "/><path fill="#111" d="M 60.09 140.65 L 58.51 140.65 L 58.51 139.08 L 60.09 139.08 Z M 60.09 140.65 "/><path fill="#111" d="M 65.64 134.36 L 64.07 134.36 L 64.07 132.79 L 65.64 132.79 Z M 65.64 134.36 "/><path fill="#111" d="M 65.64 135.93 L 64.07 135.93 L 64.07 134.36 L 65.64 134.36 Z M 65.64 135.93 "/><path fill="#111" d="M 65.64 137.50 L 64.07 137.50 L 64.07 135.93 L 65.64 135.93 Z M 65.64 137.50 "/><path fill="#111" d="M 65.64 139.08 L 64.07 139.08 L 64.07 137.50 L 65.64 137.50 Z M 65.64 139.08 "/><path fill="#111" d="M 70.39 134.36 L 68.82 134.36 L 68.82 132.79 L 70.39 132.79 Z M 70.39 134.36 "/><path fill="#111" d="M 70.39 135.93 L 68.82 135.93 L 68.82 134.36 L 70.39 134.36 Z M 70.39 135.93 "/><path fill="#111" d="M 70.39 137.50 L 68.82 137.50 L 68.82 135.93 L 70.39 135.93 Z M 70.39 137.50 "/><path fill="#111" d="M 70.39 139.08 L 68.82 139.08 L 68.82 137.50 L 70.39 137.50 Z M 70.39 139.08 "/><path fill="#111" d="M 67.23 140.65 L 65.66 140.65 L 65.66 139.08 L 67.23 139.08 Z M 67.23 140.65 "/><path fill="#111" d="M 68.81 140.65 L 67.23 140.65 L 67.23 139.08 L 68.81 139.08 Z M 68.81 140.65 "/><path fill="#111" d="M 73.69 134.36 L 72.12 134.36 L 72.12 132.79 L 73.69 132.79 Z M 73.69 134.36 "/><path fill="#111" d="M 73.69 135.93 L 72.12 135.93 L 72.12 134.36 L 73.69 134.36 Z M 73.69 135.93 "/><path fill="#111" d="M 73.69 137.50 L 72.12 137.50 L 72.12 135.93 L 73.69 135.93 Z M 73.69 137.50 "/><path fill="#111" d="M 73.69 139.08 L 72.12 139.08 L 72.12 137.50 L 73.69 137.50 Z M 73.69 139.08 "/><path fill="#111" d="M 73.69 140.65 L 72.12 140.65 L 72.12 139.08 L 73.69 139.08 Z M 73.69 140.65 "/><path fill="#111" d="M 75.26 134.36 L 73.69 134.36 L 73.69 132.79 L 75.26 132.79 Z M 75.26 134.36 "/><path fill="#111" d="M 76.82 134.36 L 75.25 134.36 L 75.25 132.79 L 76.82 132.79 Z M 76.82 134.36 "/><path fill="#111" d="M 75.26 140.65 L 73.69 140.65 L 73.69 139.08 L 75.26 139.08 Z M 75.26 140.65 "/><path fill="#111" d="M 76.82 140.65 L 75.25 140.65 L 75.25 139.08 L 76.82 139.08 Z M 76.82 140.65 "/><path fill="#111" d="M 78.39 135.93 L 76.82 135.93 L 76.82 134.36 L 78.39 134.36 Z M 78.39 135.93 "/><path fill="#111" d="M 78.39 137.50 L 76.82 137.50 L 76.82 135.93 L 78.39 135.93 Z M 78.39 137.50 "/><path fill="#111" d="M 78.39 139.08 L 76.82 139.08 L 76.82 137.50 L 78.39 137.50 Z M 78.39 139.08 "/><path fill="#111" d="M 81.63 134.36 L 80.06 134.36 L 80.06 132.79 L 81.63 132.79 Z M 81.63 134.36 "/><path fill="#111" d="M 81.63 137.50 L 80.06 137.50 L 80.06 135.93 L 81.63 135.93 Z M 81.63 137.50 "/><path fill="#111" d="M 81.63 139.08 L 80.06 139.08 L 80.06 137.50 L 81.63 137.50 Z M 81.63 139.08 "/><path fill="#111" d="M 81.63 140.65 L 80.06 140.65 L 80.06 139.08 L 81.63 139.08 Z M 81.63 140.65 "/><path fill="#111" d="M 84.84 139.08 L 86.41 139.08 L 86.41 140.65 L 84.84 140.65 Z M 84.84 139.08 "/><path fill="#111" d="M 84.83 132.79 L 86.40 132.79 L 86.40 134.36 L 84.83 134.36 Z M 84.83 132.79 "/><path fill="#111" d="M 83.24 137.50 L 84.81 137.50 L 84.81 139.08 L 83.24 139.08 Z M 83.24 137.50 "/><path fill="#111" d="M 83.24 135.93 L 84.81 135.93 L 84.81 137.51 L 83.24 137.51 Z M 83.24 135.93 "/><path fill="#111" d="M 83.24 134.36 L 84.81 134.36 L 84.81 135.93 L 83.24 135.93 Z M 83.24 134.36 "/><path fill="#111" d="M 87.98 134.36 L 86.40 134.36 L 86.40 132.79 L 87.98 132.79 Z M 87.98 134.36 "/><path fill="#111" d="M 87.98 140.65 L 86.40 140.65 L 86.40 139.08 L 87.98 139.08 Z M 87.98 140.65 "/><path fill="#111" d="M 89.55 135.93 L 87.97 135.93 L 87.97 134.36 L 89.55 134.36 Z M 89.55 135.93 "/><path fill="#111" d="M 89.55 137.50 L 87.97 137.50 L 87.97 135.93 L 89.55 135.93 Z M 89.55 137.50 "/><path fill="#111" d="M 89.55 139.08 L 87.97 139.08 L 87.97 137.50 L 89.55 137.50 Z M 89.55 139.08 "/><path fill="#111" d="M 81.63 135.93 L 80.06 135.93 L 80.06 134.36 L 81.63 134.36 Z M 81.63 135.93 "/><path fill="#111" d="M 64.48 122.62 C 64.05 123.66 63.30 124.45 62.25 125 C 61.19 125.54 59.84 125.81 58.19 125.81 C 56.31 125.81 54.84 125.49 53.77 124.86 C 52.70 124.23 52 123.46 51.66 122.55 C 51.32 121.63 51.16 120.05 51.16 117.79 L 51.16 116.39 C 51.16 116.13 51.37 115.92 51.63 115.92 L 56.60 115.92 C 56.86 115.92 57.07 116.13 57.07 116.39 L 57.07 119.77 C 57.07 120.80 57.14 121.45 57.26 121.73 C 57.38 122.00 57.65 122.14 58.07 122.14 C 58.53 122.14 58.83 121.97 58.98 121.62 C 59.12 121.26 59.20 120.35 59.20 118.86 L 59.20 117.22 C 59.20 116.31 59.10 115.65 58.89 115.23 C 58.69 114.81 58.38 114.53 57.98 114.40 C 57.64 114.28 57.02 114.21 56.12 114.18 C 55.86 114.17 55.65 113.97 55.65 113.71 L 55.65 111.20 C 55.65 110.94 55.87 110.73 56.13 110.73 C 57.26 110.71 57.97 110.66 58.26 110.57 C 58.59 110.46 58.83 110.23 58.98 109.86 C 59.12 109.50 59.20 108.94 59.20 108.16 L 59.20 106.84 C 59.20 106.01 59.11 105.47 58.94 105.20 C 58.77 104.94 58.51 104.81 58.14 104.81 C 57.73 104.81 57.45 104.94 57.30 105.23 C 57.15 105.50 57.07 106.10 57.07 107.01 L 57.07 108.48 C 57.07 108.74 56.86 108.95 56.60 108.95 L 51.63 108.95 C 51.37 108.95 51.16 108.74 51.16 108.48 L 51.16 106.93 C 51.16 104.67 51.67 103.13 52.71 102.34 C 53.74 101.54 55.39 101.14 57.65 101.14 C 60.47 101.14 62.39 101.69 63.39 102.80 C 64.40 103.90 64.90 105.43 64.90 107.40 C 64.90 108.73 64.72 109.68 64.36 110.28 C 64.10 110.69 63.72 111.08 63.20 111.44 C 62.91 111.64 62.93 112.07 63.24 112.24 C 63.75 112.53 64.16 112.91 64.46 113.38 C 64.90 114.07 65.12 115.69 65.12 118.23 C 65.12 120.11 64.91 121.58 64.48 122.62 M 46.71 122.62 C 46.28 123.66 45.54 124.45 44.49 125 C 43.43 125.54 42.08 125.81 40.43 125.81 C 38.55 125.81 37.08 125.49 36.01 124.86 C 34.94 124.23 34.24 123.46 33.90 122.55 C 33.56 121.63 33.39 120.05 33.39 117.79 L 33.39 116.38 C 33.39 116.12 33.60 115.92 33.85 115.92 L 38.85 115.92 C 39.11 115.92 39.32 116.12 39.32 116.38 L 39.32 119.77 C 39.32 120.80 39.37 121.45 39.50 121.73 C 39.62 122.00 39.89 122.14 40.31 122.14 C 40.77 122.14 41.07 121.97 41.22 121.62 C 41.37 121.26 41.44 120.35 41.44 118.86 L 41.44 117.22 C 41.44 116.31 41.33 115.65 41.13 115.23 C 40.92 114.81 40.62 114.53 40.22 114.40 C 39.88 114.28 39.25 114.21 38.35 114.18 C 38.10 114.17 37.89 113.97 37.89 113.72 L 37.89 111.19 C 37.89 110.93 38.10 110.73 38.36 110.73 C 39.49 110.71 40.21 110.66 40.50 110.57 C 40.83 110.46 41.07 110.23 41.22 109.86 C 41.37 109.50 41.44 108.94 41.44 108.16 L 41.44 106.84 C 41.44 106.01 41.35 105.47 41.18 105.20 C 41.01 104.94 40.75 104.81 40.38 104.81 C 39.97 104.81 39.69 104.94 39.54 105.23 C 39.39 105.50 39.32 106.10 39.32 107.01 L 39.32 108.49 C 39.32 108.75 39.11 108.95 38.85 108.95 L 33.85 108.95 C 33.60 108.95 33.39 108.75 33.39 108.49 L 33.39 106.93 C 33.39 104.67 33.91 103.13 34.95 102.34 C 35.98 101.54 37.63 101.14 39.89 101.14 C 42.71 101.14 44.62 101.69 45.63 102.80 C 46.64 103.90 47.14 105.43 47.14 107.40 C 47.14 108.73 46.96 109.68 46.60 110.28 C 46.34 110.69 45.95 111.08 45.42 111.45 C 45.14 111.65 45.16 112.06 45.46 112.23 C 45.98 112.52 46.40 112.91 46.70 113.38 C 47.14 114.07 47.36 115.69 47.36 118.23 C 47.36 120.11 47.14 121.58 46.71 122.62 M 19.97 41.29 L 19.97 105.32 C 22.57 104.70 24.57 103.52 25.98 101.78 C 26.07 101.67 26.19 101.61 26.32 101.61 L 29.14 101.61 C 29.39 101.61 29.60 101.82 29.60 102.07 L 29.60 124.88 C 29.60 125.14 29.39 125.34 29.14 125.34 L 24.14 125.34 C 23.88 125.34 23.68 125.14 23.68 124.88 L 23.68 112.62 C 23.78 110.97 23.69 109.74 23.55 109.30 C 23.42 108.92 23.17 108.69 23.17 108.69 C 23.17 108.69 23.03 108.56 22.82 108.46 C 22.44 108.29 21.46 108.17 20.17 108.18 L 19.97 108.18 L 19.97 129.24 L 91.40 129.24 L 91.40 41.29 Z M 19.97 41.29 "/></svg></a>
+    <nav>
+      <button data-pane="work" class="on">Work<small id="workN"></small></button>
+      <div class="sub" id="sub">
+        <button data-cat="design" class="on">Design<small id="nDesign"></small></button>
+        <button data-cat="web">Website<small id="nWeb"></small></button>
+      </div>
+      <button data-pane="contact">Contact</button>
+    </nav>
+    <div class="side-foot"><b>Graphic &amp; Exhibition Design</b>그래픽 · 전시 디자인<br>© 2026 133studio</div>
+  </aside>
+  <div class="main">
+    <div class="pane" id="pane-work">
+      <div class="pane-head"><span></span><span id="count">01 / 05</span></div>
+      <div class="track" id="track">
+      </div>
+      <div class="bar"><i id="barfill"></i></div>
+    </div>
+    <div class="pane off" id="pane-contact">
+      <div class="pane-head"><span>Contact</span><span>133studio.co.kr</span></div>
+      <div class="contact">
+        <h2>Contact</h2>
+        <dl>
+          <dt>Email</dt><dd><a href="mailto:eebseel@gmail.com">eebseel@gmail.com</a></dd>
+          <dt>의뢰 안내</dt><dd>작업 범위, 일정, 예산을 함께 알려주시면 빠르게 답변드립니다.</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+<div id="detail" aria-hidden="true">
+  <article class="sheet" role="dialog" aria-modal="true" aria-label="작업 상세">
+    <div class="x"><button id="dClose" aria-label="닫기">✕</button></div>
+    <div class="d-in" id="dIn"></div>
+  </article>
+</div>
+<div id="lb" aria-hidden="true">
+  <div class="cnt" id="lbCnt"></div>
+  <div class="stage" id="lbStage"></div>
+  <div class="cap" id="lbCap"></div>
+  <button class="lx" id="lbX" aria-label="닫기">✕</button>
+  <button class="lp" id="lbP" aria-label="이전 이미지">←</button>
+  <button class="ln" id="lbN" aria-label="다음 이미지">→</button>
+</div>
+<div id="haze"></div>
+<div id="fade"></div>
+<div id="veil"><div class="ld"><b>133 STUDIO</b><i></i></div></div>
+<script>setTimeout(()=>{const v=document.getElementById("veil");if(v&&!v.classList.contains("off"))v.classList.add("slow")},12000)</script>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
+
+await Promise.race([
+  Promise.all(['600 100px Pretendard'].map(f => document.fonts.load(f))),
+  new Promise(r => setTimeout(r, 3500)),
+]).catch(() => {});
+{
+const $ = s => document.querySelector(s);
+const STILL = new URLSearchParams(location.search).has('still');
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+const ss = (a, b, v) => { const x = clamp((v - a) / (b - a)); return x * x * (3 - 2 * x); };
+
+/* ---------- 렌더러 ---------- */
+// 3D(WebGL)를 못 쓰는 기기: 정지 이미지를 보여주고, 아무 곳이나 누르면 작업물 화면으로
+const NOGL = (() => { try { const c = document.createElement('canvas'); return !(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return true; } })();
+if (NOGL) document.body.classList.add('nogl');
+const renderer = NOGL
+  ? { setPixelRatio() {}, setSize() {}, render() {}, shadowMap: {}, domElement: document.createElement('div'), capabilities: { getMaxAnisotropy: () => 1 } }
+  : new THREE.WebGLRenderer({ antialias: true });
+const COARSE = matchMedia('(hover: none), (pointer: coarse)').matches;   // 휴대폰·태블릿
+renderer.setPixelRatio(Math.min(devicePixelRatio, COARSE ? 1.5 : 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+$('#stage').appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xf4f4f4);
+if (!NOGL) scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.05;
+
+const camera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.1, 200);
+const CAM = new THREE.Vector3(10.2, 6.1, 12.2), TARGET = new THREE.Vector3(-2.2, 1.7, -3.6);
+
+/* ---------- 재질 (화이트·그레이) ---------- */
+function concrete() {
+  const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d');
+  x.fillStyle = '#808080'; x.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 90; i++) { x.fillStyle = `rgba(${Math.random() < .5 ? '255,255,255' : '0,0,0'},${Math.random() * .03})`; x.beginPath(); x.arc(Math.random() * 512, Math.random() * 512, 20 + Math.random() * 110, 0, 7); x.fill(); }
+  const d = x.getImageData(0, 0, 512, 512), a = d.data; for (let i = 0; i < a.length; i += 4) { const n = (Math.random() - .5) * 26; a[i] += n; a[i + 1] += n; a[i + 2] += n; } x.putImageData(d, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(7, 7); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const white = new THREE.MeshStandardMaterial({ color: 0xf7f7f7, roughness: .94 });
+const floorM = new THREE.MeshStandardMaterial({ color: 0xdad6cf, map: concrete(), roughness: .55 });   // 베이지 기운의 웜그레이
+floorM.color.multiplyScalar(2.05);
+const darkM = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: .55, side: THREE.DoubleSide });
+const gapM = new THREE.MeshStandardMaterial({ color: 0x3a3a3a, roughness: 1 });
+const glow = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
+function box(w, h, d, x, y, z, m = white, cast = true) {
+  const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z);
+  o.castShadow = cast; o.receiveShadow = true; scene.add(o); return o;
+}
+function cyl(r, h, x, z, y0 = 0) {
+  const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 72), white); o.position.set(x, y0 + h / 2, z);
+  o.castShadow = o.receiveShadow = true; scene.add(o); return o;
+}
+
+/* ---------- 화이트큐브 ---------- */
+const ENV = new Set();
+const BZ = -6, LX = -8, RX = 15, WX = 9, FZ = 16, CH = 7.4, T = .4, DX = 3.2;
+{ const f = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), floorM); f.rotation.x = -Math.PI / 2; f.receiveShadow = true; scene.add(f); ENV.add(f); }
+// 뒤쪽 벽 + 문틀 없는 개구부
+const SW = 3; // 계단 폭 = 통로 폭
+ENV.add(box(DX - .95 - (LX + SW), CH, T, (LX + SW + DX - .95) / 2, CH / 2, BZ - T / 2));
+ENV.add(box(RX - (DX + .95), CH, T, (DX + .95 + RX) / 2, CH / 2, BZ - T / 2));
+ENV.add(box(1.9, CH - 3.3, T, DX, 3.3 + (CH - 3.3) / 2, BZ - T / 2));
+const black = new THREE.MeshBasicMaterial({ color: 0x000000 });
+const door = new THREE.Mesh(new THREE.PlaneGeometry(4, 5), black); door.position.set(DX, 2, BZ - T - .05); scene.add(door);
+// 왼쪽 벽, 천장
+ENV.add(box(T, CH, FZ - BZ, LX - T / 2, CH / 2, (BZ + FZ) / 2));
+ENV.add(box(WX - LX, .3, FZ - BZ, (LX + WX) / 2, CH + .15, (BZ + FZ) / 2));
+// 벽 아래 그림자 틈
+
+// 천장 조명 레일 + 스포트 기구
+for (const z of [-3.2, 2.2]) {
+  box(RX - LX - 2, .05, .05, (LX + RX) / 2, CH - .03, z, darkM, false);
+  for (const x of [-4.5, -1, 2.5]) { const g = new THREE.Group(); g.position.set(x, CH - .22, z); const c = new THREE.Mesh(new THREE.CylinderGeometry(.06, .08, .22, 20), darkM); c.rotation.x = Math.PI / 2; g.add(c); scene.add(g); g.lookAt(x - 1, 0, z - 1.5); }
+}
+// 계단 (왼쪽 벽을 따라 뒤로 올라감)
+const STEPS = 7, SD = .8, SR = .46;
+for (let i = 0; i < STEPS; i++) { const h = (STEPS - i) * SR; box(SW, h, SD, LX + SW / 2, h / 2, BZ + SD / 2 + i * SD); }
+const IN = 11;
+for (let i = 0; i < IN; i++) {
+  const h = (STEPS + 1 + i) * SR, k = Math.pow(i / (IN - 1), .7);
+  const c = new THREE.Color(0xd0d0d0).lerp(new THREE.Color(0x000000), Math.min(1, .35 + k));
+  box(SW, h, SD, LX + SW / 2, h / 2, BZ - T - SD / 2 - i * SD, new THREE.MeshStandardMaterial({ color: c, roughness: 1 }), false);
+}
+function fadeTex(dark0 = .35) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 4; const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 256, 0); g.addColorStop(0, `rgba(0,0,0,${dark0})`); g.addColorStop(.35, 'rgba(0,0,0,.85)'); g.addColorStop(1, '#000');
+  x.fillStyle = '#e6e6e6'; x.fillRect(0, 0, 256, 4); x.fillStyle = g; x.fillRect(0, 0, 256, 4);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+{ const L = IN * SD + 1, z0 = BZ - T;
+  const side = new THREE.Mesh(new THREE.PlaneGeometry(L, 14), new THREE.MeshStandardMaterial({ map: fadeTex(.6), roughness: 1, side: THREE.DoubleSide }));
+  side.rotation.y = Math.PI / 2; side.position.set(LX + .01, 7, z0 - L / 2); side.receiveShadow = true; scene.add(side);
+  const side2 = new THREE.Mesh(new THREE.PlaneGeometry(L, 14), new THREE.MeshStandardMaterial({ map: fadeTex(.6), roughness: 1, side: THREE.DoubleSide }));
+  side2.rotation.y = -Math.PI / 2; side2.scale.x = -1; side2.position.set(LX + SW - .01, 7, z0 - L / 2); side2.receiveShadow = true; scene.add(side2);
+  const top = new THREE.Mesh(new THREE.PlaneGeometry(SW, L), new THREE.MeshStandardMaterial({ map: fadeTex(.5), roughness: 1, side: THREE.DoubleSide }));
+  top.material.map.rotation = Math.PI / 2; top.material.map.center.set(.5, .5);
+  top.rotation.x = Math.PI / 2; top.position.set(LX + SW / 2, CH, z0 - L / 2); scene.add(top);
+  const end = new THREE.Mesh(new THREE.PlaneGeometry(SW, 14), black); end.position.set(LX + SW / 2, 7, z0 - L); scene.add(end);
+  // 통로 안에는 햇빛이 들지 않게: 옆·윗면이 그림자를 드리우고, 입구에는 보이지 않는 가림막
+  for (const m of [side, side2, top]) m.castShadow = true;
+  box(T, CH, T, LX - T / 2, CH / 2, BZ - T / 2);   // 통로 입구 왼쪽 틈(벽 두께만큼 비어 밖이 하얗게 보이던 곳) 메움
+  const gate = new THREE.Mesh(new THREE.BoxGeometry(SW, CH, T), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }));
+  gate.position.set(LX + SW / 2, CH / 2, BZ - T / 2); gate.castShadow = true; scene.add(gate); }
+// 좌대 (세 개를 함께 앞으로)
+const PX = 0.6, PZ = 2.6;
+const BOXP = { x: -3.9 + PX, z: -1.4 + PZ, w: 3.1, h: 1.4 };   // 133 좌대
+const DISC = { x: 1.3 + PX, z: -3.0 + PZ, r: 1.7, h: .8 };     // STUDIO 좌대
+const TALL = { x: -1.4 + PX, z: -4.4 + PZ, r: .75, h: 2.3 };  // 비너스 좌대
+cyl(TALL.r, TALL.h, TALL.x, TALL.z);
+cyl(DISC.r, DISC.h, DISC.x, DISC.z);
+box(BOXP.w, BOXP.h, BOXP.w, BOXP.x, BOXP.h / 2, BOXP.z);
+
+/* ---------- 기하학 모빌 (천장에 매달려 천천히 회전) ---------- */
+const mob = new THREE.Group(); mob.position.set(4.6, CH, -.4); mob.scale.setScalar(.62); scene.add(mob);
+const rod = (len) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(.014, .014, len, 8), rodM); m.castShadow = true; return m; };
+const mobM = new THREE.MeshStandardMaterial({ color: 0xfafafa, roughness: .5, side: THREE.DoubleSide });
+const rodM = new THREE.MeshStandardMaterial({ color: 0x9a9a9a, roughness: .5 });
+const plate = (geo) => { const m = new THREE.Mesh(geo, mobM); m.castShadow = m.receiveShadow = true; return m; };
+const wire0 = rod(3.4); wire0.position.y = -1.7; mob.add(wire0);
+const arm1 = new THREE.Group(); arm1.position.y = -3.4; mob.add(arm1);
+{ const bar = rod(3.6); bar.rotation.z = Math.PI / 2; arm1.add(bar);
+  const w = rod(.6); w.position.set(1.8, -.3, 0); arm1.add(w);
+  const disc = plate(new THREE.CylinderGeometry(.62, .62, .03, 64)); disc.rotation.x = Math.PI / 2; disc.position.set(1.8, -1.22, 0); arm1.add(disc); }
+const arm2 = new THREE.Group(); arm2.position.set(-1.8, -.9, 0); arm1.add(arm2);
+{ const w = rod(.9); w.position.y = .45; arm2.add(w);
+  const bar = rod(2.6); bar.rotation.z = Math.PI / 2; arm2.add(bar);
+  const sq = plate(new THREE.BoxGeometry(.9, .9, .03)); sq.position.set(1.3, -.75, 0); arm2.add(sq);
+  const w2 = rod(.3); w2.position.set(1.3, -.15, 0); arm2.add(w2);
+  const tri = new THREE.Shape(); tri.moveTo(0, .6); tri.lineTo(.55, -.35); tri.lineTo(-.55, -.35); tri.closePath();
+  const tg = plate(new THREE.ExtrudeGeometry(tri, { depth: .03, bevelEnabled: false })); tg.position.set(-1.3, -.85, 0); arm2.add(tg);
+  const w3 = rod(.25); w3.position.set(-1.3, -.12, 0); arm2.add(w3); }
+
+/* ---------- 창문 빛: 화면 밖 오른쪽 벽의 큰 창 (그림자만 만드는 보이지 않는 벽) ---------- */
+const ghost = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+function gbox(w, h, d, x, y, z) { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), ghost); o.position.set(x, y, z); o.castShadow = true; scene.add(o); }
+// 창 두 개: z -2.4~.8, 1.6~4.8 / 높이 2.2~7.2
+gbox(.3, 2.2, 40, WX, 1.1, 4); gbox(.3, 3, 40, WX, 8.7, 4);
+gbox(.3, 5, 20, WX, 4.7, -12.4); gbox(.3, 5, .8, WX, 4.7, 1.2); gbox(.3, 5, 20, WX, 4.7, 14.8);
+for (const z of [-.8, 3.2]) { gbox(.3, 5, .12, WX, 4.7, z); gbox(.3, .12, 3.2, WX, 4.7, z); }
+// 새는 빛 막기: 방 앞쪽(카메라 뒤) 열린 면, 천장 위 전체
+// (창 바깥쪽 x > WX 로는 넘어가지 않게: 창으로 들어오는 빛은 막지 않음)
+gbox(WX - LX + 2, 20, .3, (LX - 2 + WX) / 2, 10, FZ + .3);
+gbox(WX - LX + 2, .5, FZ - BZ + 4, (LX - 2 + WX) / 2, CH + .7, (BZ + FZ) / 2);
+const sun = new THREE.DirectionalLight(0xffffff, 8);
+// 해의 경로: 시작(빛 자국이 화면 왼쪽 아래 밖) → 끝(화면 오른쪽 중간 밖)
+const SUN_A = new THREE.Vector3(-1, -.28, .6).normalize(), SUN_B = new THREE.Vector3(-1, -.6, -1.5).normalize();
+const SUN_DIR = SUN_A.clone();
+sun.position.copy(SUN_DIR).multiplyScalar(-40); sun.target.position.set(0, 0, 0);
+sun.castShadow = true; sun.shadow.mapSize.set(COARSE ? 1024 : 2048, COARSE ? 1024 : 2048);
+Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 1, far: 90 });
+sun.shadow.bias = -.0004; sun.shadow.normalBias = .03;
+scene.add(sun, sun.target);
+const hemi = new THREE.HemisphereLight(0xffffff, 0xcccccc, 1.1); scene.add(hemi);
+
+/* ---------- 글자: 로고 윤곽선을 두께 있는 입체로 만들어 좌대 위에 세움 ---------- */
+// 로고 파일(로고_블랙가로.ai)의 윤곽선 그대로: 133 = 벡터 경로, STUDIO = 픽셀 사각형
+const LOGO = {"px":{"S":{"w":9.41,"r":[[0.0,2.41,2.34,2.34],[2.34,-0.02,2.34,2.34],[4.68,-0.02,2.336,2.34],[7.016,-0.02,2.34,2.34],[2.352,4.75,2.34,2.34],[4.68,4.75,2.336,2.34],[7.074,7.09,2.336,2.336],[0.043,9.426,2.34,2.34],[2.383,9.426,2.336,2.34],[4.719,9.426,2.34,2.34]],"x0":55.402},"T":{"w":9.355,"r":[[0.0,-0.02,2.336,2.34],[2.336,-0.02,2.34,2.34],[4.676,-0.02,2.34,2.34],[7.016,-0.02,2.34,2.34],[3.508,2.32,2.34,2.34],[3.508,4.66,2.34,2.34],[3.508,7.0,2.34,2.336],[3.508,9.336,2.34,2.34]],"x0":67.324},"U":{"w":9.398,"r":[[0.0,-0.02,2.336,2.34],[0.0,2.32,2.336,2.34],[0.0,4.66,2.336,2.34],[0.0,7.0,2.336,2.336],[7.062,-0.02,2.336,2.34],[7.062,2.32,2.336,2.34],[7.062,4.66,2.336,2.34],[7.062,7.0,2.336,2.336],[2.363,9.336,2.34,2.34],[4.703,9.336,2.34,2.34]],"x0":79.102},"D":{"w":9.336,"r":[[0.0,-0.02,2.34,2.34],[0.0,2.32,2.34,2.34],[0.0,4.66,2.34,2.34],[0.0,7.0,2.34,2.336],[0.0,9.336,2.34,2.34],[2.34,-0.02,2.34,2.34],[4.656,-0.02,2.34,2.34],[2.34,9.336,2.34,2.34],[4.656,9.336,2.34,2.34],[6.996,2.32,2.34,2.34],[6.996,4.66,2.34,2.34],[6.996,7.0,2.34,2.336]],"x0":91.074},"I":{"w":2.336,"r":[[0.0,-0.02,2.336,2.34],[0.0,4.66,2.336,2.34],[0.0,7.0,2.336,2.336],[0.0,9.336,2.336,2.34],[0.0,2.32,2.336,2.34]],"x0":102.895},"O":{"w":9.383,"r":[[2.383,9.336,2.336,2.34],[2.367,-0.02,2.34,2.34],[0.0,7.0,2.34,2.336],[0.0,4.66,2.34,2.34],[0.0,2.32,2.34,2.34],[4.707,-0.02,2.336,2.34],[4.707,9.336,2.336,2.34],[7.047,2.32,2.336,2.34],[7.047,4.66,2.336,2.34],[7.047,7.0,2.336,2.336]],"x0":107.625}},"pxH":11.7,"big":{"d":"M 22.679688 24.804688 L 22.679688 44.703125 C 22.679688 44.921875 22.503906 45.101562 22.28125 45.101562 L 17.914062 45.101562 C 17.695312 45.101562 17.515625 44.921875 17.515625 44.703125 L 17.515625 34.003906 C 17.601562 32.570312 17.527344 31.496094 17.402344 31.117188 C 17.289062 30.777344 17.078125 30.582031 17.078125 30.582031 C 17.078125 30.582031 16.949219 30.464844 16.769531 30.382812 C 16.433594 30.226562 15.582031 30.121094 14.460938 30.132812 L 13.949219 30.132812 L 13.949219 28.03125 C 13.949219 27.847656 14.078125 27.691406 14.257812 27.648438 C 16.53125 27.105469 18.285156 26.074219 19.523438 24.550781 C 19.597656 24.460938 19.707031 24.40625 19.824219 24.40625 L 22.28125 24.40625 C 22.503906 24.40625 22.679688 24.585938 22.679688 24.804688  M 35.023438 32.988281 C 34.777344 33.15625 34.796875 33.519531 35.058594 33.667969 C 35.515625 33.917969 35.875 34.253906 36.140625 34.671875 C 36.523438 35.273438 36.714844 36.679688 36.714844 38.898438 C 36.714844 40.542969 36.527344 41.820312 36.152344 42.726562 C 35.777344 43.636719 35.128906 44.324219 34.210938 44.800781 C 33.289062 45.273438 32.109375 45.507812 30.667969 45.507812 C 29.03125 45.507812 27.75 45.234375 26.816406 44.683594 C 25.882812 44.136719 25.269531 43.460938 24.976562 42.664062 C 24.679688 41.867188 24.535156 40.484375 24.535156 38.515625 L 24.535156 37.285156 C 24.535156 37.0625 24.714844 36.878906 24.9375 36.878906 L 29.292969 36.878906 C 29.515625 36.878906 29.699219 37.0625 29.699219 37.285156 L 29.699219 40.242188 C 29.699219 41.136719 29.75 41.707031 29.855469 41.949219 C 29.964844 42.191406 30.199219 42.3125 30.566406 42.3125 C 30.96875 42.3125 31.230469 42.160156 31.359375 41.855469 C 31.488281 41.546875 31.550781 40.746094 31.550781 39.449219 L 31.550781 38.019531 C 31.550781 37.226562 31.460938 36.648438 31.28125 36.28125 C 31.105469 35.914062 30.839844 35.671875 30.492188 35.558594 C 30.1875 35.460938 29.644531 35.394531 28.855469 35.371094 C 28.636719 35.363281 28.457031 35.183594 28.457031 34.96875 L 28.457031 32.757812 C 28.457031 32.535156 28.640625 32.355469 28.863281 32.355469 C 29.851562 32.34375 30.476562 32.300781 30.734375 32.214844 C 31.023438 32.121094 31.230469 31.917969 31.359375 31.601562 C 31.488281 31.285156 31.550781 30.792969 31.550781 30.121094 L 31.550781 28.96875 C 31.550781 28.246094 31.476562 27.765625 31.328125 27.539062 C 31.179688 27.308594 30.945312 27.191406 30.628906 27.191406 C 30.273438 27.191406 30.027344 27.3125 29.894531 27.554688 C 29.761719 27.800781 29.699219 28.316406 29.699219 29.109375 L 29.699219 30.40625 C 29.699219 30.628906 29.515625 30.808594 29.292969 30.808594 L 24.9375 30.808594 C 24.714844 30.808594 24.535156 30.628906 24.535156 30.40625 L 24.535156 29.046875 C 24.535156 27.066406 24.984375 25.734375 25.890625 25.039062 C 26.792969 24.34375 28.226562 23.996094 30.195312 23.996094 C 32.660156 23.996094 34.328125 24.476562 35.207031 25.441406 C 36.085938 26.402344 36.523438 27.738281 36.523438 29.449219 C 36.523438 30.609375 36.367188 31.445312 36.050781 31.960938 C 35.828125 32.324219 35.484375 32.667969 35.023438 32.988281  M 48.917969 32.976562 C 48.667969 33.152344 48.6875 33.523438 48.957031 33.675781 C 49.40625 33.925781 49.761719 34.261719 50.023438 34.671875 C 50.40625 35.273438 50.597656 36.679688 50.597656 38.898438 C 50.597656 40.542969 50.410156 41.820312 50.035156 42.726562 C 49.660156 43.636719 49.011719 44.324219 48.089844 44.800781 C 47.171875 45.273438 45.992188 45.507812 44.550781 45.507812 C 42.914062 45.507812 41.628906 45.234375 40.695312 44.683594 C 39.761719 44.136719 39.148438 43.460938 38.855469 42.664062 C 38.5625 41.867188 38.414062 40.484375 38.414062 38.515625 L 38.414062 37.296875 C 38.414062 37.066406 38.601562 36.882812 38.832031 36.882812 L 43.164062 36.882812 C 43.394531 36.882812 43.578125 37.066406 43.578125 37.296875 L 43.578125 40.242188 C 43.578125 41.136719 43.632812 41.707031 43.738281 41.949219 C 43.84375 42.191406 44.082031 42.3125 44.449219 42.3125 C 44.847656 42.3125 45.113281 42.160156 45.242188 41.851562 C 45.367188 41.546875 45.433594 40.746094 45.433594 39.449219 L 45.433594 38.019531 C 45.433594 37.226562 45.34375 36.648438 45.164062 36.28125 C 44.984375 35.914062 44.722656 35.671875 44.371094 35.558594 C 44.070312 35.460938 43.53125 35.398438 42.746094 35.371094 C 42.523438 35.363281 42.339844 35.179688 42.339844 34.957031 L 42.339844 32.769531 C 42.339844 32.539062 42.527344 32.355469 42.757812 32.355469 C 43.738281 32.34375 44.359375 32.296875 44.613281 32.214844 C 44.90625 32.121094 45.113281 31.917969 45.242188 31.601562 C 45.367188 31.289062 45.433594 30.792969 45.433594 30.121094 L 45.433594 28.96875 C 45.433594 28.246094 45.359375 27.765625 45.210938 27.535156 C 45.058594 27.308594 44.828125 27.191406 44.511719 27.191406 C 44.15625 27.191406 43.910156 27.3125 43.777344 27.558594 C 43.644531 27.800781 43.578125 28.316406 43.578125 29.109375 L 43.578125 30.394531 C 43.578125 30.625 43.394531 30.808594 43.164062 30.808594 L 38.832031 30.808594 C 38.601562 30.808594 38.414062 30.625 38.414062 30.394531 L 38.414062 29.046875 C 38.414062 27.070312 38.867188 25.734375 39.769531 25.039062 C 40.671875 24.34375 42.109375 23.996094 44.078125 23.996094 C 46.539062 23.996094 48.210938 24.480469 49.089844 25.441406 C 49.964844 26.402344 50.40625 27.738281 50.40625 29.449219 C 50.40625 30.609375 50.246094 31.445312 49.933594 31.960938 C 49.710938 32.320312 49.375 32.660156 48.917969 32.976562 ","x0":13.949,"y0":23.996,"w":36.648,"h":21.512},"pxX0":55.402};
+const inkM = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: .55 });   // 앞·뒷면
+const edgeM = new THREE.MeshStandardMaterial({ color: 0x2c2c2c, roughness: .8 });   // 옆면 (윤곽이 읽히게 살짝 밝게)
+function solid(geo, mats) { const m = new THREE.Mesh(geo, mats); m.castShadow = m.receiveShadow = true; return m; }
+// 133: 높이 hgt, 두께 dep, 바닥 중앙이 원점
+function make133(hgt, dep) {
+  const B = LOGO.big, s = hgt / B.h;
+  const shapes = new SVGLoader().parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${B.d}"/></svg>`).paths.flatMap(p => SVGLoader.createShapes(p));
+  const geo = new THREE.ExtrudeGeometry(shapes, { depth: dep / s, bevelEnabled: false, curveSegments: 12 });
+  geo.translate(-(B.x0 + B.w / 2), -(B.y0 + B.h), -dep / s / 2);
+  const m = solid(geo, [inkM, edgeM]); m.scale.set(s, -s, s);
+  const g = new THREE.Group(); g.add(m); return g;
+}
+// STUDIO: 픽셀 한 칸 = 상자 하나
+function makeStudio(hgt, dep) {
+  const s = hgt / LOGO.pxH, g = new THREE.Group();
+  const last = LOGO.px.O, W = last.x0 + last.w - LOGO.pxX0;
+  for (const ch of 'STUDIO') {
+    const L = LOGO.px[ch];
+    for (const [rx, ry, rw, rh] of L.r) {
+      const o = solid(new THREE.BoxGeometry(rw * s * 1.01, rh * s * 1.01, dep), [edgeM, edgeM, edgeM, edgeM, inkM, inkM]);
+      o.position.set((L.x0 - LOGO.pxX0 + rx + rw / 2 - W / 2) * s, (LOGO.pxH - ry - rh / 2) * s, 0);
+      g.add(o);
+    }
+  }
+  return g;
+}
+// 로고 글자(133, STUDIO)는 이 버전에서 뺌
+
+/* ---------- 비너스 흉상: 사진을 오려 살짝 볼록한 부조로 세움 ----------
+   venus_photo.png = 배경 지운 사진(명암을 절반쯤 눌러 둠), venus_depth.png = 윤곽에서 둥글게 부풀린 깊이 */
+let venusMat = null;
+const venusReady = new Promise(res => {
+  const HGT = 1.75;                                  // 받침 포함 높이
+  const g = new THREE.Group(); g.name = 'venus'; g.position.set(TALL.x, TALL.h, TALL.z);
+  g.rotation.y = Math.atan2(CAM.x - TALL.x, CAM.z - TALL.z); scene.add(g);
+  const tex = new THREE.TextureLoader().load('venus_photo.png');
+  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  const img = new Image();
+  img.onload = () => {
+    const W = img.width, H = img.height, cv = document.createElement('canvas');
+    cv.width = W; cv.height = H; const cx = cv.getContext('2d'); cx.drawImage(img, 0, 0);
+    const px = cx.getImageData(0, 0, W, H).data;
+    const wW = HGT * W / H, DEP = wW * .34, SX = 130, SY = Math.round(SX * H / W);
+    const geo = new THREE.PlaneGeometry(wW, HGT, SX, SY), pos = geo.attributes.position, uv = geo.attributes.uv;
+    for (let i = 0; i < pos.count; i++) {
+      const x = Math.round(uv.getX(i) * (W - 1)), y = Math.round((1 - uv.getY(i)) * (H - 1));
+      pos.setZ(i, px[(y * W + x) * 4] / 255 * DEP);
+    }
+    geo.translate(0, HGT / 2, 0); geo.computeVertexNormals();
+    // 석고는 그늘에서도 벽보다 살짝 밝게 읽히도록 사진 자체를 약하게 발광
+    const mat = new THREE.MeshStandardMaterial({ map: tex, alphaTest: .5, roughness: .92, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: .32 });
+    venusMat = mat;
+    const front = new THREE.Mesh(geo, mat), back = new THREE.Mesh(geo, mat);
+    back.scale.z = -.5;                               // 뒤쪽은 얕게 막아 그림자도 덩어리로 떨어지게
+    for (const m of [front, back]) { m.castShadow = m.receiveShadow = true; g.add(m); }
+    res();
+  };
+  img.onerror = () => res(); img.src = 'venus_depth.png';
+});
+
+/* ---------- 카메라 맞춤 ---------- */
+/* ---------- 글자 등장: 순서대로 하나씩 서서히 나타남 (접속 시 한 번, 다시보기로 재생) ---------- */
+const INK = { start: 1.0, gap: .35, dur: .8 };   // 글자 하나씩 서서히 나타남
+const inkEase = p => p * p * (3 - 2 * p);
+function inkDrips(seed) {                          // 먼저 흘러내리는 잉크 줄기들: [가로 위치, 폭, 길이]
+  const r = i => { const x = Math.sin(seed * 91.7 + i * 37.3) * 43758.5453; return x - Math.floor(x); };
+  return [0, 1, 2, 3].map(i => [ .1 + r(i + 1) * .8, .05 + r(i + 11) * .07, i < 3 ? .16 + r(i + 21) * .3 : 0 ]);
+}
+// 위에서부터 잉크가 내려온 깊이(글자 높이 기준). u = 가로 0~1, p = 진행 0~1
+function inkDepth(u, p, drips, asp, seed) {
+  let d = p * 1.35 - .2 + .025 * Math.sin(u * asp * 9 + seed);
+  const lead = Math.sin(Math.PI * Math.min(1, Math.max(0, p)));
+  for (const [c, w, a] of drips) d += a * lead * Math.exp(-(((u - c) / w) ** 2));
+  return d;
+}
+const inkProg = (t, i) => inkEase(clamp((t - INK.start - i * INK.gap) / INK.dur));
+
+/* ---------- 화면 위 평면 글자 (사용자 배치 이미지 1013×677 기준, 가로 화면용) ---------- */
+const REF = { w: 1013, h: 677 };
+const TYPE = [                                   // [글자, 왼쪽, 위, 높이]  (기준 이미지 픽셀)
+  ['1', 21, 28, 110], ['3a', 94, 28, 110], ['3b', 184, 28, 110],        // STUDIO 글자 높이(약 107)와 비슷하게
+];
+// STUDIO: 기본 시점에서 이 자리·크기로 보이도록 공간 안 바닥/좌대 윗면에 세움
+const SPOTS = [ ['S', 107, 305, 108], ['T', 192, 510, 106], ['U', 327, 456, 107],
+                ['D', 531, 392, 107], ['I', 679, 435, 107], ['O', 798, 531, 107] ];
+const typeEl = document.getElementById('type');
+
+const typeSvgs = TYPE.map(([ch]) => {
+  const NS = 'http://www.w3.org/2000/svg', el = document.createElementNS(NS, 'svg');
+  let vb, inner = '';
+  if (ch[0] === '1' || ch[0] === '3') {              // 133: 로고 벡터에서 숫자 하나씩
+    const subs = LOGO.big.d.trim().split(/(?=M)/), i = ch === '1' ? 0 : ch === '3a' ? 1 : 2;
+    const n = subs[i].match(/-?\d+\.?\d*/g).map(Number), xs = n.filter((_, k) => k % 2 === 0);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = LOGO.big.y0, h = LOGO.big.h;
+    vb = [x0, y0, x1 - x0, h];
+    inner = `<defs><clipPath id="ck${i}"><path d="${subs[i]}"/></clipPath></defs><path class="ink" clip-path="url(#ck${i})" d=""/>`;
+  } else {                                           // STUDIO: 로고 픽셀 사각형
+    const L = LOGO.px[ch]; vb = [0, 0, L.w, LOGO.pxH];
+    inner = L.r.map(([x, y, w, h]) => `<rect x="${x}" y="${Math.max(0, y)}" width="${w + .02}" height="${h + .02}"/>`).join('');
+    el.classList.add('px');
+  }
+  el.setAttribute('viewBox', vb.join(' ')); el.setAttribute('preserveAspectRatio', 'none');
+  el.innerHTML = inner; el.dataset.ar = vb[2] / vb[3]; el._vb = vb; el._ink = el.querySelector('.ink');
+  el._seed = 3 + typeEl.children.length * 1.7; el._drips = inkDrips(el._seed); typeEl.appendChild(el); return el;
+});
+function inkSvg(el, p) {
+  if (el._p === p) return; el._p = p;
+  if (!el._full) { const [x0, y0, w, h] = el._vb; el._ink.setAttribute('d', `M${x0} ${y0 - 1}H${x0 + w}V${y0 + h + 1}H${x0}Z`); el._full = 1; }
+  el.style.opacity = p;
+}
+function layoutType() {
+  const W = innerWidth, H = innerHeight, k = Math.min(W / REF.w, H / REF.h);
+
+  TYPE.forEach(([, x, y, h], i) => {
+    const el = typeSvgs[i], hh = h * k;
+    el.style.left = (x / REF.w * W) + 'px'; el.style.top = (y / REF.h * H) + 'px';
+    el.style.height = hh + 'px'; el.style.width = (hh * el.dataset.ar) + 'px';
+  });
+}
+
+/* ---------- STUDIO 입체 글자: 화면 배치 → 공간 속 자리 찾기 ---------- */
+const letterM = new THREE.MeshBasicMaterial({ color: 0x0b0b0b });   // 빛에 회색으로 뜨지 않는 순수 검정 (그림자는 드리움)
+// 같은 잉크 규칙을 셰이더로: 글자 바닥 중앙 uO, 오른쪽 방향 uR, 높이 uH 기준으로 위에서부터 채움
+const INK_GLSL = `
+uniform float uP, uAsp, uSeed, uH; uniform vec3 uO, uR; uniform vec3 uDrip[4]; varying vec3 vW;
+float inkD(float u){ float d = uP * 1.35 - .2 + .025 * sin(u * uAsp * 9. + uSeed);
+  float lead = sin(3.14159265 * clamp(uP, 0., 1.));
+  for (int i = 0; i < 4; i++) d += uDrip[i].z * lead * exp(-pow((u - uDrip[i].x) / uDrip[i].y, 2.));
+  return d; }`;
+const INK_CUT = `{ float n = fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453);
+  if (n >= uP) discard; }`;   // 그림자: 진행만큼 점점 채워짐
+function inkMaterial(base, U, cut = true) {
+  const m = base.clone(); if (!cut) return m;
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, U);
+    sh.vertexShader = 'varying vec3 vW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvW = (modelMatrix * vec4(transformed, 1.)).xyz;');
+    sh.fragmentShader = INK_GLSL + '\n' + sh.fragmentShader.replace('void main() {', 'void main() {\n' + INK_CUT);
+  };
+  return m;
+}
+function makeLetter(ch, idx) {                     // 높이 1, 바닥 중앙이 원점
+  const L = LOGO.px[ch], s = 1 / LOGO.pxH, g = new THREE.Group(), seed = 3 + idx * 1.7;
+  const U = { uP: { value: 0 }, uAsp: { value: L.w / LOGO.pxH }, uSeed: { value: seed }, uH: { value: 1 },
+              uO: { value: new THREE.Vector3() }, uR: { value: new THREE.Vector3(1, 0, 0) },
+              uDrip: { value: inkDrips(seed).map(d => new THREE.Vector3(...d)) } };
+  const mat = inkMaterial(letterM, U, false), dmat = inkMaterial(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), U);
+  mat.transparent = true; mat.opacity = 0; g.userData.ink = U; g.userData.mat = mat;
+  for (const [rx, ry, rw, rh] of L.r) {
+    const o = solid(new THREE.BoxGeometry(rw * s * 1.01, rh * s * 1.01, 1), mat); o.customDepthMaterial = dmat;
+    o.position.set((rx + rw / 2 - L.w / 2) * s, (LOGO.pxH - Math.max(0, ry) - rh / 2) * s, 0); g.add(o);
+  }
+  scene.add(g); return g;
+}
+const spotLetters = SPOTS.map(([ch], i) => makeLetter(ch, 3 + i));
+const ray = new THREE.Raycaster();
+function worldTargets() {
+  const out = [];
+  scene.traverse(o => {
+    if (!o.isMesh || o.material.colorWrite === false) return;
+    for (let p = o; p; p = p.parent) if (p === mob || p.name === 'venus' || spotLetters.includes(p)) return;
+    out.push(o);
+  });
+  return out;
+}
+// 세로 화면에서만: 133은 계단 통로 왼쪽 벽, S는 상자 좌대 윗면 (사용자 표시 위치)
+const PORTRAIT_AT = { '133': new THREE.Vector3(-8, 5.76, -3.73), S: new THREE.Vector3(-2.97, 1.4, 1.53),
+  T: new THREE.Vector3(-.48, 0, 2.41), U: new THREE.Vector3(-.81, 0, .03), I: new THREE.Vector3(4.02, 0, 1.4), O: new THREE.Vector3(5.6, 0, 2.04) };
+// 세로 화면: 문이 화면 안에 들어오도록 카메라를 오른쪽으로 살짝 옮김
+const PAN = new THREE.Vector3(), _tgt = new THREE.Vector3();
+const isPortrait = () => innerWidth / innerHeight < .8;
+const toScreen = v => { const p = v.clone().project(camera); return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight]; };
+function placeLetters() {
+  const W = innerWidth, H = innerHeight, k = Math.min(W / REF.w, H / REF.h);
+  PAN.set(0, 0, 0);
+  if (isPortrait()) PAN.subVectors(TARGET, CAM).cross(camera.up).setY(0).normalize().multiplyScalar(.55);
+  camera.position.copy(CAM).add(PAN); camera.lookAt(_tgt.copy(TARGET).add(PAN)); camera.updateMatrixWorld(); scene.updateMatrixWorld(true);
+  if (isPortrait()) {                              // 133 묶음을 표시 지점 가운데에
+    const s133 = .88, x0 = TYPE[0][1], hh = TYPE[0][3] * k * s133;   // 133: 계단 통로 왼쪽 벽 (공간 속 지점), 세로 화면에선 조금 작게
+    const last = typeSvgs[2], wAll = (TYPE[2][1] - x0) * k * s133 + hh * last.dataset.ar;
+    let [px, py] = toScreen(PORTRAIT_AT['133']); px = Math.max(px, 12 + wAll / 2);
+    TYPE.forEach(([, x], i) => { const el = typeSvgs[i]; el.style.left = (px - wAll / 2 + (x - x0) * k * s133) + 'px'; el.style.top = (py - hh / 2) + 'px'; el.style.height = hh + 'px'; el.style.width = (hh * el.dataset.ar) + 'px'; });
+  }
+  const targets = worldTargets(), fwd = new THREE.Vector3(); camera.getWorldDirection(fwd);
+  SPOTS.forEach(([ch, x, y, h], i) => {
+    const g = spotLetters[i], L = LOGO.px[ch];
+    const hPx = h * k, wPx = hPx * L.w / LOGO.pxH;
+    let cx = x / REF.w * W + wPx / 2;
+    let by = y / REF.h * H + hPx, hit = null;
+    if (isPortrait() && PORTRAIT_AT[ch]) [cx, by] = toScreen(PORTRAIT_AT[ch]);
+    // 글자 바닥 중앙 아래의 면 찾기: 윗면(바닥·좌대 위)이 아니면 조금씩 아래로 내려가며 찾음
+    for (let step = 0; step < 40 && !hit; step++, by += 4) {
+      ray.setFromCamera(new THREE.Vector2(cx / W * 2 - 1, -(by / H * 2 - 1)), camera);
+      const hs = ray.intersectObjects(targets, false);
+      if (hs.length) { const n = hs[0].face.normal.clone().transformDirection(hs[0].object.matrixWorld); if (n.y > .7) hit = hs[0].point; }
+    }
+    if (!hit) { g.visible = false; return; }
+    const d = hit.clone().sub(camera.position).dot(fwd);
+    let hW = hPx / H * 2 * d * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+    g.position.copy(hit); g.position.y += .002;
+    g.rotation.set(0, Math.atan2(camera.position.x - hit.x, camera.position.z - hit.z), 0);
+    const dep = Math.min(.08, hW * .1);
+    g.scale.set(hW, hW, dep); g.updateMatrixWorld();
+    // 위에서 내려다봐서 짧아 보이는 만큼 한 번 보정
+    const top = new THREE.Vector3(0, 1, 0).applyMatrix4(g.matrixWorld).project(camera), bot = hit.clone().project(camera);
+    const seen = (top.y - bot.y) / 2 * H; if (seen > 1) { hW *= hPx / seen; g.scale.set(hW, hW, dep); }
+    const U = g.userData.ink; U.uO.value.copy(hit); U.uH.value = hW;
+    U.uR.value.set(Math.cos(g.rotation.y), 0, -Math.sin(g.rotation.y));
+    g.visible = true;
+  });
+}
+
+function fit() {
+  layoutType();
+  const a = innerWidth / innerHeight; camera.aspect = a;
+  const hf = THREE.MathUtils.degToRad(40);
+  camera.fov = clamp(THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(hf / 2) / a)), 26, 58);
+  camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight);
+  placeLetters();
+}
+fit(); addEventListener('resize', fit);
+
+/* ---------- 상호작용 ---------- */
+let mx = 0, my = 0, sx = 0, sy = 0;
+addEventListener('pointermove', e => { mx = e.clientX / innerWidth * 2 - 1; my = -(e.clientY / innerHeight * 2 - 1); });
+document.addEventListener('mouseleave', () => { mx = my = 0; });
+
+/* ---------- 루프 ---------- */
+const t0 = performance.now();
+// 다시보기: 글자를 비우고 잉크를 처음부터 다시 흘림
+let lastT = 0, inkBase = 0;
+let lettersDone = false, enterReady = false, movedSince = 0, readySince = 0;
+const enterEl = document.getElementById('enter');
+// 문 안쪽 면 위의 글자 자리 (아래쪽). 네 모서리를 화면에 투영해 원근 그대로 붙임
+const ENTER_Q = [[-.62, .78], [.62, .78], [.62, .55], [-.62, .55]].map(([x, y]) => new THREE.Vector3(DX + x, y, BZ - T - .04));
+const _q = new THREE.Vector3();
+function quadMatrix(w, h, p) {                     // 직사각형(w×h) → 화면 사각형 p 로 보내는 CSS matrix3d
+  const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = p;
+  const dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3, dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3;
+  const den = dx1 * dy2 - dx2 * dy1, g = (dx3 * dy2 - dx2 * dy3) / den, hh = (dx1 * dy3 - dx3 * dy1) / den;
+  const a = x1 - x0 + g * x1, b = x3 - x0 + hh * x3, d = y1 - y0 + g * y1, e = y3 - y0 + hh * y3;
+  return `matrix3d(${a / w},${d / w},0,${g / w},${b / h},${e / h},0,${hh / h},0,0,1,0,${x0},${y0},0,1)`;
+}
+// 문구는 '준비된 뒤'에 마우스를 움직였을 때 나타남
+function enterReadyAt(tk, t) { if (!enterReady) { readySince = 0; return Infinity; } if (!readySince) readySince = performance.now(); return readySince; }
+$('#replay').addEventListener('click', () => { inkBase = lastT - (INK.start - .35); });
+function frame(now, opts = {}) {
+  const t = opts.t ?? (now - t0) / 1000;
+  // 모빌: 공기에 흔들리듯 천천히, 팔마다 다른 속도
+  const mt = opts.rot ?? t;
+  mob.rotation.y = mt * .22 + Math.sin(mt * .31) * .4;
+  arm2.rotation.y = -mt * .41 + Math.sin(mt * .53) * .6;
+  arm1.rotation.z = Math.sin(mt * .7) * .025;
+  // 구름이 지나가듯 전체 빛이 천천히 밝아졌다 어두워짐 (약 16초 주기)
+  // 햇빛: 20초 동안 왼쪽 아래 → 오른쪽으로 지나가고, 1.5초 어두웠다가 반복
+  const PASS = 20, CYC = 21.5;
+  const tc = opts.phase != null ? opts.phase * PASS : (t + 1.5) % CYC;
+  const ph = clamp(tc / PASS);
+  const k = tc > PASS ? 0 : ss(0, .1, ph) * (1 - ss(.9, 1, ph));
+  SUN_DIR.copy(SUN_A).lerp(SUN_B, ph).normalize();
+  sun.position.copy(SUN_DIR).multiplyScalar(-40);
+  sun.intensity = 17 * k; hemi.intensity = .15 + .3 * k;
+  if (venusMat) venusMat.emissiveIntensity = .13 + .19 * k;   // 어두울 때는 흉상도 다른 기물처럼 어둡게
+  // 글자 등장: 133은 고정, S T U D I O만 하나씩
+  lastT = t;
+  const tk = opts.ink ?? (t - inkBase);
+  typeSvgs.forEach(el => inkSvg(el, 1));   // 133은 처음부터 고정
+  spotLetters.forEach((g, i) => { const p = inkProg(tk, i); g.userData.ink.uP.value = p; g.userData.mat.opacity = p; });
+  // 작업 보러가기: STUDIO가 다 나오고 1초 쉬고, 마우스를 움직이면 문 안에 등장
+  lettersDone = tk > INK.start + 5 * INK.gap + INK.dur;
+  enterReady = tk > INK.start + 5 * INK.gap + INK.dur + 1;
+  document.body.classList.toggle('live', enterReady);
+  if (enterReady && (COARSE || movedSince > enterReadyAt(tk, t)) && !enterEl.classList.contains('on')) enterEl.classList.add('on');
+  if (!enterReady && enterEl.classList.contains('on')) enterEl.classList.remove('on', 'hot');
+  // 인트로: 빛이 확 들어왔다가 자리 잡음
+  const it = opts.intro ?? clamp(t / 2.4);
+  renderer.toneMappingExposure = 1 + 2.2 * (1 - easeOut(it));
+  // 카메라: 마우스를 살짝 따라감
+  if (COARSE) { mx = .55 * Math.sin(t * Math.PI * 2 / 16); my = .12 * Math.sin(t * Math.PI * 2 / 23); }   // 손 없이 천천히 흔들림
+  sx += (mx - sx) * .05; sy += (my - sy) * .05;
+  camera.position.set(CAM.x + PAN.x - sx * .7 + sy * .1, CAM.y + sy * .35, CAM.z + PAN.z + sx * .6); camera.lookAt(_tgt.copy(TARGET).add(PAN));
+  // 문구를 문 가운데에 붙임 (시점이 움직여도 문을 따라감)
+  camera.updateMatrixWorld();
+  const pts = ENTER_Q.map(v => { _q.copy(v).project(camera); return [(_q.x + 1) / 2 * innerWidth, (1 - _q.y) / 2 * innerHeight]; });
+  enterEl.style.transform = quadMatrix(240, 44, pts);
+  renderer.render(scene, camera);
+}
+window.__hero = { frame, renderer, scene, camera, venusReady };
+$('#veil').classList.add('off'); document.body.classList.add('ready');
+/* ---------- 문 클릭 → 작업물 화면 ---------- */
+let view = 'home', busy = false;
+const worksEl = $('#works');
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const tween = (el, props, ms) => { el.style.transition = Object.keys(props).map(k => `${k} ${ms}ms ease`).join(','); Object.assign(el.style, props); return wait(ms + 30); };
+async function goWorks() {
+  if (busy || view !== 'home') return; busy = true; document.body.classList.remove('hot');
+  view = 'works';                                  // 첫 화면은 이 순간 그대로 멈춤
+  $('#haze').classList.add('on');                  // 멈춘 첫 화면이 점점 흐려지고 옅은 막이 덮임
+  worksEl.hidden = false; showPane('work', true); void worksEl.offsetWidth;
+  worksEl.classList.add('in');                     // 그 위로 사이드바 → 카드 차례로
+  await wait(2000); busy = false;
+}
+async function goHome() {
+  if (busy || view !== 'works') return; busy = true;
+  worksEl.classList.remove('in'); await wait(450);  // 내용이 먼저 사라지고
+  $('#haze').classList.remove('on'); await wait(1300); // 막이 걷힘
+  worksEl.hidden = true; view = 'home'; busy = false;  // 전시장이 다시 움직임
+}
+// 문 위에 마우스가 있는지
+const doorRay = new THREE.Raycaster(); let doorTargets = null, hotDoor = false;
+// 누르면 작업물 화면으로 가는 것: 문, 비너스 흉상, STUDIO 글자
+let clickTargets = null;
+function overDoor(nx = mx, ny = my) {
+  if (!clickTargets) { clickTargets = worldTargets(); scene.traverse(o => { if (o.isMesh && (o.parent?.name === 'venus' || spotLetters.includes(o.parent))) clickTargets.push(o); }); }
+  doorRay.setFromCamera(new THREE.Vector2(nx, ny), camera);
+  const h = doorRay.intersectObjects(clickTargets, false)[0];
+  return !!h && (h.object === door || h.object.parent?.name === 'venus' || spotLetters.includes(h.object.parent));
+}
+addEventListener('pointermove', () => {
+  movedSince = performance.now();
+  if (view !== 'home' || !enterReady) return;
+  hotDoor = overDoor(); document.body.classList.toggle('hot', hotDoor);
+});
+$('#stage').addEventListener('click', e => { if (enterReady && view === 'home' && overDoor(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight * 2 - 1))) goWorks(); });
+enterEl.addEventListener('click', () => { if (enterReady) goWorks(); });
+// 휴대폰: 글자가 다 나타난 뒤에는 화면 어디를 탭해도 작업물 화면으로 (다시보기 아이콘 제외)
+document.addEventListener('click', e => { if ((COARSE || NOGL) && view === 'home' && (lettersDone || NOGL) && !e.target.closest('#replay, #works, #footGo')) goWorks(); });
+enterEl.addEventListener('pointerenter', () => enterEl.classList.add('hot')); enterEl.addEventListener('pointerleave', () => enterEl.classList.remove('hot'));
+typeEl.addEventListener('click', () => { if (enterReady) goWorks(); });        // 133
+$('#footGo').addEventListener('click', e => { e.preventDefault(); goWorks(); });
+$('#toHome').addEventListener('click', e => { e.preventDefault(); goHome(); });
+// Work / Contact
+function showPane(name, instant) {
+  worksEl.querySelectorAll('nav > button').forEach(b => b.classList.toggle('on', b.dataset.pane === name));
+  $('#sub').classList.toggle('closed', name !== 'work');
+  $('#pane-work').classList.toggle('off', name !== 'work'); $('#pane-contact').classList.toggle('off', name !== 'contact');
+}
+worksEl.querySelectorAll('nav > button').forEach(b => b.addEventListener('click', () => showPane(b.dataset.pane)));
+// 가로 스크롤: 휠(세로) → 가로, 끌어서 넘기기, 위치 표시
+const track = $('#track'), count = $('#count'), barfill = $('#barfill');
+let goal = 0, cur = 0;
+track.addEventListener('wheel', e => { if (detail.classList.contains('on')) return; e.preventDefault(); goal = clamp(goal + (Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX), 0, track.scrollWidth - track.clientWidth); }, { passive: false });
+let dragX = null, dragGoal = 0;
+track.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; dragX = e.clientX; dragGoal = goal; track.classList.add('drag'); track.setPointerCapture(e.pointerId); });
+track.addEventListener('pointermove', e => { if (dragX === null) return; goal = clamp(dragGoal - (e.clientX - dragX) * 1.4, 0, track.scrollWidth - track.clientWidth); });
+track.addEventListener('pointerup', () => { dragX = null; track.classList.remove('drag'); });
+const MQ_SMALL = matchMedia('(max-width:700px)');
+function stepWorks() {
+  if (MQ_SMALL.matches) cur = goal = track.scrollLeft;          // 휴대폰: 손가락 스크롤 그대로
+  else { cur += (goal - cur) * .12; if (Math.abs(goal - cur) < .5) cur = goal; track.scrollLeft = cur; }
+  const max = Math.max(1, track.scrollWidth - track.clientWidth), cards = track.children.length;
+  barfill.style.transform = `translateX(${(cur / max) * (100 / (1 / cards) - 100)}%)`;
+  const n = Math.min(cards, 1 + Math.round(cur / max * (cards - 1)));
+  const txt = String(n).padStart(2, '0') + ' / ' + String(cards).padStart(2, '0'); if (count.textContent !== txt) count.textContent = txt;
+}
+
+if (!STILL) { const loop = now => { if (view === 'home') frame(now); else stepWorks(); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+else frame(0, { t: 6, intro: 1, appear: 1, noPick: true });
+/* ---------- 작업물 데이터 (임시) ---------- */
+// 작업물 (포스터 4점 — 정보·설명·추가 이미지는 임시)
+const W_RAW = [
+  { title: '보이는 것은 보이지 않는다 (Ver. 1)', img: 'w1', ar: 3567 / 4748, bg: '#e6e8e4' },
+  { title: 'In Layers Seeing What Stays', img: 'w2', ar: 3508 / 4961, bg: '#d9c9d2' },
+  { title: '보이는 것은 보이지 않는다 (Ver. 2)', img: 'w3', ar: 3567 / 4748, bg: '#141414', dark: true },
+  { title: 'Blurred Garden', img: 'w4', ar: 3508 / 4961, bg: '#8e9aae' },
+];
+const DESIGN = W_RAW.map((r, i) => ({ cat: 'design',
+  no: String(i + 1).padStart(2, '0'), bg: r.bg, dark: !!r.dark, ar: r.ar, img: r.img,
+  title: r.title,
+  summary: '작업을 한 문장으로 소개하는 자리입니다. 무엇을, 누구를 위해, 왜 만들었는지 적습니다.',
+  year: '2026', client: '기관·회사 이름', category: 'Poster',
+  scope: '컨셉, 그래픽 디자인, 공간 구성, 인쇄 감리',
+  text: [['Background', '어떤 요청이나 문제에서 시작했는지 두세 문장으로 적습니다.'],
+         ['Approach', '어떤 방향과 규칙으로 풀었는지, 그리드·서체·질감 선택의 이유를 적습니다.'],
+         ['Result', '결과물이 어디에 어떻게 쓰였는지, 반응이나 성과가 있다면 함께 적습니다.']],
+  credit: '협업 · 사진 촬영 등 (선택)',
+  imgs: [['Main Visual', String(r.ar), 'w', `works/${r.img}.jpg`], ['Detail 01', '4/5'], ['Detail 02', '4/5'], ['Mockup — Installation', '3/2', 'w'],
+         ['Application 01', '1/1'], ['Application 02', '1/1'], ['Mockup — Print', '16/10', 'w']]
+}));
+// 웹사이트 (주소·캡처를 받으면 채움)
+const W_WEB = [
+  { title: '133 STUDIO Portfolio', img: 'web1', url: 'https://133studio.co.kr', live: false, bg: '#cfcfcf', client: 'Personal Work', summary: '3D 전시공간을 첫 화면으로 둔 133 STUDIO의 포트폴리오 사이트입니다.' },
+  { title: 'GWON Jaei Solo Exhibition', img: 'web2', url: 'https://gwonjaei.vercel.app', live: true, bg: '#2a2a2a', dark: true, client: 'GWON Jaei', summary: '권재이 작가의 첫 개인전 《보이는 것은 보이지 않는다》를 위한 전시 웹사이트입니다. 작품 16점, 작가노트, 방명록을 담았습니다.' },
+  { title: 'Vibe for Two', img: 'web3', url: 'https://vibefortwo.vercel.app', live: true, bg: '#2b2b2b', dark: true, client: 'Personal Work', summary: '두 사람이 함께하는 바이브 코딩 스터디의 프로젝트를 기록하고 관리하는 웹사이트입니다.' },
+];
+const WEB = W_WEB.map(r => ({ cat: 'web', bg: r.bg, dark: !!r.dark, ar: 16 / 10, img: r.img, title: r.title, url: r.url, live: r.live,
+  summary: r.summary, year: '2026', client: r.client, category: 'Website', scope: '기획, UI 디자인, 개발, 배포',
+  text: [['Background', '어떤 요청이나 문제에서 시작했는지 두세 문장으로 적습니다.'], ['Approach', '구조, 화면 흐름, 인터랙션을 어떻게 설계했는지 적습니다.'], ['Result', '배포 후 어떻게 쓰이고 있는지 적습니다.']],
+  credit: '협업 등 (선택)',
+  imgs: [['Main Screen', '16/10', 'w', r.img ? `works/${r.img}.jpg` : ''], ['Page 01', '16/10', 'w'], ['Mobile 01', '9/16'], ['Mobile 02', '9/16'], ['Detail', '16/10', 'w']] }));
+const WORKS = [...DESIGN, ...WEB];
+let curCat = 'design';
+const listOf = cat => WORKS.map((w, i) => i).filter(i => WORKS[i].cat === cat);
+const ph = (w, [label, ar, wide, src], extra = '') => `<div class="ph${wide ? ' w' : ''}${w.dark ? ' dark' : ''}" style="--bg:${w.bg};aspect-ratio:${ar}" ${extra}>${src ? `<img src="${src}" alt="${w.title} — ${label}" loading="lazy">` : `<span>${label}</span>`}</div>`;
+function renderCards() {
+  const ids = listOf(curCat);
+  track.innerHTML = ids.map((i, n) => { const w = WORKS[i];
+    const thumb = w.img ? `<img src="works/${w.img}_t.jpg" alt="${w.title}" loading="lazy">` : `<div class="ph-in"${w.dark ? ' style="color:rgba(255,255,255,.4)"' : ''}>Screenshot</div>`;
+    return `<article class="card${w.ar > 1 ? ' wide' : ''}" data-i="${i}" style="--d:${n};--ar:${w.ar}"><div class="thumb" style="background:${w.bg}">${thumb}</div><h3>${w.title}</h3><p>${w.year} · ${w.category}</p></article>`; }).join('');
+  barfill.style.width = (100 / Math.max(1, ids.length)) + '%';
+  goal = cur = 0; track.scrollLeft = 0;
+}
+$('#workN').textContent = WORKS.length; $('#nDesign').textContent = DESIGN.length; $('#nWeb').textContent = WEB.length;
+function showCat(cat) {
+  curCat = cat; worksEl.querySelectorAll('.sub button').forEach(b => b.classList.toggle('on', b.dataset.cat === cat));
+  track.style.opacity = 0; setTimeout(() => { renderCards(); track.style.opacity = 1; }, 220);
+}
+track.style.transition = 'opacity .22s';
+worksEl.querySelectorAll('.sub button').forEach(b => b.addEventListener('click', () => { showPane('work'); showCat(b.dataset.cat); }));
+renderCards();
+
+/* ---------- 상세 팝업 ---------- */
+const detail = $('#detail'), dIn = $('#dIn'), sheet = detail.querySelector('.sheet');
+let curWork = -1;
+function openWork(i) {
+  const w = WORKS[i]; curWork = i;
+  const ids = listOf(w.cat), p = ids.indexOf(i), pi = ids[(p + ids.length - 1) % ids.length], ni = ids[(p + 1) % ids.length];
+  const prev = WORKS[pi], next = WORKS[ni];
+  const site = w.cat === 'web' ? `<dt>Site</dt><dd>${w.live && w.url ? `<a href="${w.url}" target="_blank" rel="noopener">Visit ↗</a>` : '<span class="soon">Coming soon</span>'}</dd>` : '';
+  dIn.innerHTML = `
+    ${ph(w, w.imgs[0], 'data-k="0"').replace('class="ph', 'class="ph hero')}
+    <div class="d-head"><h2>${w.title}</h2><p>${w.summary}</p></div>
+    <div class="d-body">
+      <div class="d-info">
+        <dl><dt>Year</dt><dd>${w.year}</dd><dt>Client</dt><dd>${w.client}</dd><dt>Category</dt><dd>${w.category}</dd><dt>Scope</dt><dd>${w.scope}</dd>${site}</dl>
+        <div class="txt">${w.text.map(([h, p]) => `<p><b>${h}</b>${p}</p>`).join('')}</div>
+        <p class="cred">${w.credit}</p>
+      </div>
+      <div class="d-imgs">${w.imgs.slice(1).map((m, k) => ph(w, m, `data-k="${k + 1}"`)).join('')}</div>
+    </div>
+    <div class="d-nav"><button data-go="${pi}">← Prev<b>${prev.title}</b></button><button data-go="${ni}">Next →<b>${next.title}</b></button></div>`;
+  sheet.scrollTop = 0;
+  detail.classList.add('on'); detail.setAttribute('aria-hidden', 'false');
+}
+function closeWork() { detail.classList.remove('on'); detail.setAttribute('aria-hidden', 'true'); curWork = -1; }
+let downX = 0;
+track.addEventListener('pointerdown', e => { downX = e.clientX; }, true);
+track.addEventListener('click', e => { const c = document.elementFromPoint(e.clientX, e.clientY)?.closest('.card'); if (c && Math.abs(e.clientX - downX) < 6) openWork(+c.dataset.i); });
+detail.addEventListener('click', e => { if (e.target === detail) closeWork(); });
+$('#dClose').addEventListener('click', closeWork);
+dIn.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]'); if (g) { openWork(+g.dataset.go); return; }
+  const p = e.target.closest('.ph'); if (p) openLb(+p.dataset.k);
+});
+
+/* ---------- 이미지 크게 보기 ---------- */
+const lb = $('#lb'), lbStage = $('#lbStage'); let lbK = 0;
+function openLb(k) { lbK = k; drawLb(); lb.classList.add('on'); lb.setAttribute('aria-hidden', 'false'); }
+function closeLb() { lb.classList.remove('on'); lb.setAttribute('aria-hidden', 'true'); }
+function drawLb() {
+  const w = WORKS[curWork], n = w.imgs.length; lbK = (lbK + n) % n;
+  const [label, ar] = w.imgs[lbK], [a, b = 1] = String(ar).split('/').map(Number), r = a / b;
+  const maxW = innerWidth * .86, maxH = innerHeight * .8, W = Math.min(maxW, maxH * r);
+  lbStage.innerHTML = ph(w, w.imgs[lbK]); const el = lbStage.firstChild; el.style.width = W + 'px';
+  $('#lbCnt').textContent = String(lbK + 1).padStart(2, '0') + ' / ' + String(n).padStart(2, '0');
+  $('#lbCap').textContent = w.title + ' — ' + label;
+}
+$('#lbX').addEventListener('click', closeLb);
+$('#lbP').addEventListener('click', () => { lbK--; drawLb(); });
+$('#lbN').addEventListener('click', () => { lbK++; drawLb(); });
+lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
+addEventListener('keydown', e => {
+  if (lb.classList.contains('on')) { if (e.key === 'Escape') closeLb(); if (e.key === 'ArrowLeft') { lbK--; drawLb(); } if (e.key === 'ArrowRight') { lbK++; drawLb(); } return; }
+  if (detail.classList.contains('on') && e.key === 'Escape') closeWork();
+});
+addEventListener('resize', () => { if (lb.classList.contains('on')) drawLb(); });
+
+// 크게 보기: 손가락으로 밀어서 넘기기
+let lbX0 = null;
+lb.addEventListener('touchstart', e => { lbX0 = e.touches[0].clientX; }, { passive: true });
+lb.addEventListener('touchend', e => { if (lbX0 === null) return; const dx = e.changedTouches[0].clientX - lbX0; lbX0 = null; if (Math.abs(dx) > 40) { lbK += dx < 0 ? 1 : -1; drawLb(); } });
+
+window.__view = { goWorks, goHome, showPane, stepWorks, openWork, openLb };
+}
+</script>
+</body>
+</html>
