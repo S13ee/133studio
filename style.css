@@ -105,11 +105,11 @@ body.nogl :is(#type,#replay,#enter){display:none}
 .bar{height:2px;margin:0 var(--gut) var(--gut);background:rgba(20,20,20,.25)}
 .bar i{display:block;height:100%;background:var(--ink);transform-origin:left}
 
-/* 소개: 로고 색이 검정과 밝은 크림색을 오감. 화면이 낮아 넘치면 위에서부터 보이고 스크롤 */
+/* 소개: 로고 색이 검정과 모래색을 오감. 밝은 면은 로고보다 가로세로 20% 크게 (viewBox에 여백 포함). 화면이 낮아 넘치면 위에서부터 보이고 스크롤 */
 .about{flex:1;overflow:auto;padding:28px var(--gut);display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:28px 20px;align-content:safe center;word-break:keep-all}
 .about .mark{grid-column:1/span 6;display:grid;place-items:center;aspect-ratio:4/3}
-.about .mark svg{height:66%;width:auto;fill:#000;animation:logo 7s ease-in-out infinite}
-@keyframes logo{0%,28%{fill:#000}50%,78%{fill:#f6f0e2}100%{fill:#000}}
+.about .mark svg{height:79.2%;width:auto;background:var(--paper);fill:#000;animation:logo 7s ease-in-out infinite}
+@keyframes logo{0%,28%{fill:#000}50%,78%{fill:#c6b38f}100%{fill:#000}}
 .about .col{grid-column:7/-1;align-self:center;display:grid;gap:24px;align-content:start}
 .about p{font-size:16px;line-height:1.7}
 .about p:first-child{font-weight:600}
