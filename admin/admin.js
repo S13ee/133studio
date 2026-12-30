@@ -1,0 +1,225 @@
+// 133studio 관리자 (시안: 바꾼 내용은 이 화면 안에서만 남음)
+import { loadStats } from './sample.js';
+const $ = s => document.querySelector(s), BASE = document.documentElement.dataset.base;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const view = $('#view');
+
+/* ---------- 내용: 사이트의 content.json 을 읽어 고치기 쉬운 모양으로 ---------- */
+const C = await fetch(BASE + 'content.json').then(r => r.json());
+const file = p => BASE + p;
+const toItem = (r, cat) => ({ id: r.img, cat, title: r.title, category: r.category || (cat === 'web' ? 'Website' : 'Poster'), client: r.client || '', summary: r.summary || '',
+  scope: r.scope || (cat === 'web' ? '기획, UI 디자인, 개발, 배포' : ''), url: r.url || '', fictional: !!r.fictional, show: true,
+  img: file(`works/${r.img}.jpg`), thumb: file(`works/${r.img}_t.jpg`), more: (r.more || []).map(([name, , w, src]) => ({ name, wide: !!w, src: file(src) })) });
+let works = [...C.design.map(r => toItem(r, 'design')), ...C.web.map(r => toItem(r, 'web'))];
+let about = { text: C.about.text.map(t => t.body), info: C.about.info.map(p => [...p]) };
+let contact = { email: C.contact.email, note: C.contact.note };
+const copy = o => JSON.parse(JSON.stringify(o));
+
+/* ---------- 알림과 확인 창 ---------- */
+let toastT;
+function toast(text, undo) {
+  const t = $('#toast'); t.textContent = text; clearTimeout(toastT);
+  if (undo) { const b = document.createElement('button'); b.textContent = '되돌리기'; b.onclick = () => { undo(); t.classList.remove('on'); }; t.append(b); }
+  t.classList.add('on'); toastT = setTimeout(() => t.classList.remove('on'), undo ? 7000 : 3000);
+}
+function ask(text, yes, no = '취소') {
+  $('#dlgText').textContent = text; $('#dlgYes').textContent = yes; $('#dlgNo').textContent = no;
+  const d = $('#dlg'); d.showModal();
+  return new Promise(res => { const end = v => { d.onclose = null; if (d.open) d.close(); res(v); };
+    $('#dlgYes').onclick = () => end(true); $('#dlgNo').onclick = () => end(false); d.onclose = () => { if (!d.open) end(false); }; });
+}
+
+/* ---------- 이미지: 올리면 웹용 크기로 자동 축소 (긴 변 1800px, 1MB 이하 JPG) ---------- */
+const mb = n => n < 1e5 ? Math.max(1, Math.round(n / 1e3)) + 'KB' : (n / 1e6).toFixed(1) + 'MB';
+async function shrink(f) {
+  let bm; try { bm = await createImageBitmap(f, { imageOrientation: 'from-image' }); } catch { throw new Error(`'${f.name}' 파일을 열 수 없습니다. JPG나 PNG로 바꿔서 올려 주세요.`); }
+  const k = Math.min(1, 1800 / Math.max(bm.width, bm.height)), c = document.createElement('canvas');
+  c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k);
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(bm, 0, 0, c.width, c.height);
+  let q = .88, b; do { b = await new Promise(r => c.toBlob(r, 'image/jpeg', q)); q -= .1; } while (b.size > 1e6 && q > .4);
+  return { src: URL.createObjectURL(b), info: `${mb(f.size)} → ${mb(b.size)}` };
+}
+
+/* ---------- 작품 목록 ---------- */
+let cat = 'design';
+const inCat = () => works.filter(w => w.cat === cat);
+const thumb = w => w.thumb ? `<img class="th" src="${esc(w.thumb)}" alt="">` : '<span class="th none">없음</span>';
+function drawWorks() {
+  const n = c => works.filter(w => w.cat === c).length, L = inCat();
+  view.innerHTML = `<div class="head"><h1>작품</h1><button class="btn" data-act="new">작품 추가</button></div>
+    <div class="tabs">${[['design', 'Design'], ['web', 'Website']].map(([k, t]) => `<button data-cat="${k}" aria-pressed="${k === cat}">${t}<small>${n(k)}</small></button>`).join('')}</div>
+    <ul class="list">${L.map((w, i) => `<li draggable="true" data-id="${w.id}" class="${w.show ? '' : 'off'}">
+      <span class="ord"><button class="ic" data-act="up" aria-label="${esc(w.title)} 위로" ${i ? '' : 'disabled'}>↑</button><button class="ic" data-act="down" aria-label="${esc(w.title)} 아래로" ${i < L.length - 1 ? '' : 'disabled'}>↓</button></span>
+      ${thumb(w)}<div class="nm"><b>${esc(w.title)}</b><span class="hint">${esc(w.category)}${w.fictional ? ' · 가상 프로젝트' : ''}</span></div>
+      <button class="sw" role="switch" data-act="show" aria-checked="${w.show}" aria-label="${esc(w.title)} 사이트에 공개"><i></i>${w.show ? '공개' : '숨김'}</button>
+      <button class="btn line go" data-act="edit">수정</button></li>`).join('')}</ul>
+    ${L.length ? '' : '<p style="padding:24px 0">아직 작품이 없습니다. 오른쪽 위의 작품 추가를 눌러 주세요.</p>'}
+    <p class="hint" style="margin-top:16px">위에 있는 작품이 사이트에서 먼저 보입니다. 화살표를 누르거나 줄을 끌어서 순서를 바꿀 수 있습니다.</p>`;
+}
+function commit(next, msg) { const before = works; works = next; drawWorks(); toast(msg, () => { works = before; if (page() === 'works' && !ed) drawWorks(); }); }
+function place(id, to) {                           // 같은 분류 안에서 to 번째로
+  const L = inCat(), i = L.findIndex(w => w.id === id); if (to < 0 || to >= L.length || to === i) return;
+  L.splice(to, 0, L.splice(i, 1)[0]);
+  commit(cat === 'design' ? [...L, ...works.filter(w => w.cat !== cat)] : [...works.filter(w => w.cat !== cat), ...L], '순서를 바꿨습니다.');
+}
+
+/* ---------- 고치기 (작품·소개·연락처 공통: ed.v 를 고치다가 저장할 때 반영) ---------- */
+let ed = null;                                     // { kind, v, was, isNew }
+const start = (kind, v, isNew) => { ed = { kind, v: copy(v), was: JSON.stringify(v), isNew }; drawEdit(); view.scrollTop = 0; };
+const dirty = () => ed && JSON.stringify(ed.v) !== ed.was;
+const fld = (k, label, o = {}) => `<label class="f">${label}${o.hint ? `<small>${o.hint}</small>` : ''}${o.area ? `<textarea id="f-${k}" data-f="${k}">${esc(ed.v[k])}</textarea>` : `<input id="f-${k}" data-f="${k}" value="${esc(ed.v[k])}" ${o.attr || ''}>`}</label>`;
+const saveBar = (extra = '') => `<p class="err" id="err" role="alert"></p><div class="bar"><button class="btn" data-act="save">저장</button><button class="btn line" data-act="cancel">취소</button><span class="hint" id="state"></span><span class="sp"></span>${extra}</div>`;
+const DRAW = {
+  work() {
+    const v = ed.v, web = v.cat === 'web';
+    return `<div class="head"><h1>${ed.isNew ? '작품 추가' : '작품 수정'}</h1></div><div class="edit"><div class="form">
+      <div class="tabs" aria-label="분류">${[['design', 'Design'], ['web', 'Website']].map(([k, t]) => `<button data-setcat="${k}" aria-pressed="${k === v.cat}">${t}</button>`).join('')}</div>
+      <label class="pick" data-drop="cover">${v.img ? `<img src="${esc(v.img)}" alt="대표 이미지">` : ''}<span><b>${v.img ? '대표 이미지 바꾸기' : '대표 이미지 고르기'}</b>누르거나 사진을 여기로 끌어 오세요. 큰 사진은 웹용 크기로 자동으로 줄입니다.${v.imgInfo ? `<br>줄인 크기: ${v.imgInfo}` : ''}</span><input type="file" id="f-cover" accept="image/*" data-up="cover"></label>
+      ${fld('title', '제목')}
+      ${fld('summary', '설명', { area: 1 })}
+      <div class="two">${fld('category', '종류', { hint: '예: Poster · Exhibition' })}${fld('client', '의뢰인', { hint: '사이트에는 Client로 표시' })}</div>
+      ${fld('scope', '맡은 일', { hint: '사이트에는 Scope로 표시' })}
+      ${web ? fld('url', '웹사이트 주소', { hint: '사이트에서 Visit를 누르면 열리는 곳', attr: 'inputmode="url" placeholder="https://"' }) : ''}
+      <label class="chk"><input type="checkbox" id="f-fictional" data-f="fictional" ${v.fictional ? 'checked' : ''}>가상 프로젝트로 표시</label>
+      <section><h2 style="margin-bottom:12px">추가 이미지</h2>
+        <ul class="more">${v.more.map((m, i) => `<li><img src="${esc(m.src)}" alt=""><div><input id="m-${i}" data-m="${i}" value="${esc(m.name)}" aria-label="${i + 1}번 이미지 이름" placeholder="이미지 이름"><label class="chk" style="font-size:14px"><input type="checkbox" id="mw-${i}" data-mw="${i}" ${m.wide ? 'checked' : ''}>한 줄 전체로 넓게</label></div>
+          <span class="row" style="gap:0"><button class="ic" data-mv="${i},-1" aria-label="위로" ${i ? '' : 'disabled'}>↑</button><button class="ic" data-mv="${i},1" aria-label="아래로" ${i < v.more.length - 1 ? '' : 'disabled'}>↓</button><button class="ic" data-mdel="${i}" aria-label="이미지 빼기">✕</button></span></li>`).join('')}</ul>
+        <label class="pick add" data-drop="more" style="margin-top:14px"><b>이미지 추가</b>여러 장을 한 번에 고를 수 있습니다.<input type="file" id="f-more" accept="image/*" multiple data-up="more"></label></section>
+      <label class="chk"><input type="checkbox" id="f-show" data-f="show" ${v.show ? 'checked' : ''}>사이트에 공개</label>
+      ${saveBar(ed.isNew ? '' : '<button class="link del" data-act="del">작품 삭제</button>')}</div>
+      <aside class="pv"><h2>사이트에서 보이는 모습</h2><div class="site" id="pv"></div></aside></div>`;
+  },
+  about() {
+    return `<div class="head"><h1>소개</h1></div><div class="edit"><div class="form">
+      ${ed.v.text.map((t, i) => `<div class="para"><label class="f">${i + 1}번째 문단${i ? '' : '<small>사이트에서 조금 굵게 보입니다</small>'}<textarea id="t-${i}" data-t="${i}">${esc(t)}</textarea></label>${ed.v.text.length > 1 ? `<button class="ic" data-tdel="${i}" aria-label="${i + 1}번째 문단 빼기">✕</button>` : ''}</div>`).join('')}
+      <div><button class="btn line" data-act="tadd">문단 추가</button></div>
+      <h2>정보</h2>
+      ${ed.v.info.map(([k, x], i) => `<div class="pair"><label class="f">항목<input id="ik-${i}" data-i="${i},0" value="${esc(k)}"></label><label class="f">내용<input id="iv-${i}" data-i="${i},1" value="${esc(x)}"></label><button class="ic" data-idel="${i}" aria-label="${esc(k)} 빼기">✕</button></div>`).join('')}
+      <div><button class="btn line" data-act="iadd">항목 추가</button></div>
+      ${saveBar()}</div><aside class="pv"><h2>사이트에서 보이는 모습</h2><div class="site abt" id="pv"></div></aside></div>`;
+  },
+  contact() {
+    return `<div class="head"><h1>연락처</h1></div><div class="edit"><div class="form">${fld('email', '메일 주소', { attr: 'type="email"' })}${fld('note', '의뢰 안내', { area: 1 })}${saveBar()}</div>
+      <aside class="pv"><h2>사이트에서 보이는 모습</h2><div class="site" id="pv"></div></aside></div>`;
+  }
+};
+const dl = rows => `<dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
+const PV = {
+  work: v => `${v.img ? `<img src="${esc(v.img)}" alt="">` : '<div class="none">대표 이미지</div>'}<h3>${esc(v.title || '제목')}</h3><p class="meta">2026 · ${esc(v.category)}${v.fictional ? ' · 가상 프로젝트' : ''}</p><p class="sum">${esc(v.summary)}</p>${dl([['Client', v.client], ['Scope', v.scope], ...(v.cat === 'web' && v.url ? [['Site', 'Visit ↗']] : [])])}${v.more.length ? `<div class="mini">${v.more.map(m => `<img class="${m.wide ? 'w' : ''}" src="${esc(m.src)}" alt="${esc(m.name)}">`).join('')}</div>` : ''}`,
+  about: v => v.text.map(t => `<p>${esc(t)}</p>`).join('') + dl(v.info),
+  contact: v => dl([['Email', v.email], ['의뢰 안내', v.note]])
+};
+function drawEdit() { const y = view.scrollTop; view.innerHTML = DRAW[ed.kind](); view.scrollTop = y; preview(); }
+function preview() { $('#pv').innerHTML = PV[ed.kind](ed.v); $('#state').textContent = dirty() ? '저장하지 않은 내용이 있습니다.' : ''; }
+const fail = (msg, sel) => { $('#err').textContent = msg; $(sel)?.focus(); };
+function save() {
+  const v = ed.v;
+  if (ed.kind === 'work') {
+    if (!v.title.trim()) return fail('제목을 적어 주세요.', '#f-title');
+    if (v.show && !v.img) return fail('공개하려면 대표 이미지가 필요합니다. 이미지를 고르거나 공개 표시를 꺼 주세요.', '#f-cover');
+    if (v.cat === 'web' && v.url && !/^(https?:\/\/|\/)/.test(v.url)) return fail('웹사이트 주소는 https:// 로 시작해야 합니다.', '#f-url');
+    works = ed.isNew ? [v, ...works] : works.map(w => w.id === v.id ? v : w); cat = v.cat; ed = null; drawWorks(); view.scrollTop = 0;
+  } else {
+    if (ed.kind === 'contact' && !/^\S+@\S+\.\S+$/.test(v.email)) return fail('메일 주소를 확인해 주세요.', '#f-email');
+    if (ed.kind === 'about') { v.text = v.text.filter(t => t.trim()); v.info = v.info.filter(p => p[0].trim() && p[1].trim()); if (!v.text.length) { v.text = ['']; drawEdit(); return fail('소개 글을 한 문단 이상 적어 주세요.', '#t-0'); } about = copy(v); } else contact = copy(v);
+    start(ed.kind, v);
+  }
+  toast('저장했습니다. (시안이라 실제 사이트는 그대로입니다)');
+}
+const leaveOk = async () => !dirty() || ask('저장하지 않은 내용이 있습니다. 저장하지 않고 나갈까요?', '나가기', '계속 고치기');
+async function upload(kind, files) {
+  files = [...files]; if (!files.length || !ed) return; const E = ed; $('#err').textContent = '';
+  let bad = '';
+  for (const f of kind === 'cover' ? files.slice(0, 1) : files) try {
+    const { src, info } = await shrink(f);
+    if (kind === 'cover') Object.assign(E.v, { img: src, thumb: src, imgInfo: info }); else E.v.more.push({ name: '', wide: false, src });
+  } catch (e) { bad = e.message; }
+  if (ed === E) { drawEdit(); if (bad) fail(bad); }
+}
+
+/* ---------- 방문자 통계 ---------- */
+let period = 30, lastW = 0;
+const mmss = s => s >= 60 ? `${Math.floor(s / 60)}<small>분</small> ${s % 60}<small>초</small>` : `${s}<small>초</small>`;
+const plain = s => mmss(s).replace(/<[^>]+>/g, ''), num = n => n.toLocaleString('ko-KR');
+function drawStats() {
+  const S = loadStats(period), unit = period === 'm' ? '달' : '날', name = period === 'm' ? '최근 12개월' : `최근 ${period}일`;
+  const rows = (L, max) => L.map(([k, n, x]) => `<tr><td>${esc(k)}<span class="b" style="width:${n / max * 100}%"></span></td><td class="n">${num(n)}</td>${x ? `<td class="n">${x}</td>` : ''}</tr>`).join('');
+  const P = [...S.pages].sort((a, b) => b.views - a.views);
+  view.innerHTML = `<div class="head"><div><h1>방문자 통계</h1><p class="hint" style="margin-top:8px">화면을 보여 드리기 위한 예시 숫자입니다.</p></div></div>
+    <div class="tabs" aria-label="기간" style="margin-bottom:10px">${[[7, '최근 7일'], [30, '최근 30일'], ['m', '월별']].map(([k, t]) => `<button data-period="${k}" aria-pressed="${k === period}">${t}</button>`).join('')}</div>
+    <div class="tiles"><div>오늘<b>${num(S.today)}<small>명</small></b><span class="hint">어제 ${num(S.yesterday)}명</span></div><div>이번 달<b>${num(S.month)}<small>명</small></b><span class="hint">지난달 ${num(S.lastMonth)}명</span></div><div>머문 시간<b>${mmss(S.stay)}</b><span class="hint">${name} 평균</span></div></div>
+    <section class="sec chart"><h2>${name} 방문자 ${num(S.total)}명</h2><svg id="ch" role="group" aria-label="${name} 방문자 막대그래프"></svg>
+      <details><summary>숫자로 보기</summary><table><thead><tr><th>${unit === '달' ? '달' : '날짜'}</th><th class="n">방문자</th></tr></thead><tbody>${[...S.series].reverse().map(d => `<tr><td>${d.long}</td><td class="n">${num(d.v)}</td></tr>`).join('')}</tbody></table></details></section>
+    <div class="half"><section class="sec"><h2>방문 지역</h2><table><thead><tr><th>지역</th><th class="n">방문자</th></tr></thead><tbody>${rows(S.regions, Math.max(...S.regions.map(r => r[1])))}</tbody></table></section>
+      <section class="sec"><h2>본 페이지와 작품</h2><table><thead><tr><th>이름</th><th class="n">본 횟수</th><th class="n">머문 시간</th></tr></thead><tbody>${rows(P.map(p => [p.name, p.views, plain(p.sec)]), P[0].views)}</tbody></table></section></div>
+    <h2 style="margin-bottom:12px">숫자를 세는 기준</h2><ul class="notes"><li>같은 기기로 하루에 여러 번 와도 한 명으로 셉니다.</li><li>한 달 방문자는 하루 방문자를 더한 숫자입니다. 다른 날 다시 온 사람은 또 세어집니다.</li><li>지역은 인터넷 접속 위치로 추정해서 실제와 다를 수 있습니다.</li><li>관리자로 로그인한 기기의 방문은 세지 않습니다.</li></ul>`;
+  chart(S.series);
+}
+function chart(D) {
+  const svg = $('#ch'); if (!svg) return; const W = lastW = svg.clientWidth, H = 240, L = 40, B = 26, T = 22, pw = W - L, ph = H - B - T;
+  const m = Math.max(...D.map(d => d.v), 1), step = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000].find(s => m / s <= 4) || Math.ceil(m / 4), top = Math.ceil(m / step) * step;
+  const y = v => T + ph - v / top * ph, bw = pw / D.length, w = Math.min(24, Math.max(3, bw - Math.max(2, bw * .3))), hi = D.findIndex(d => d.v === m), every = Math.ceil(D.length / Math.max(2, Math.floor(pw / 56)));
+  let h = ''; for (let v = 0; v <= top; v += step) h += `<line class="g" x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${num(v)}</text>`;
+  D.forEach((d, i) => { const x = L + bw * i + (bw - w) / 2, hh = ph * d.v / top, r = Math.min(4, w / 2, hh), Y = y(d.v), base = T + ph;
+    h += `<g tabindex="0" role="img" aria-label="${d.long} ${d.v}명" data-tip="${i}"><rect x="${L + bw * i}" y="${T}" width="${bw}" height="${ph}" fill="transparent"/>${d.v ? `<path class="c" d="M${x} ${base}V${Y + r}Q${x} ${Y} ${x + r} ${Y}H${x + w - r}Q${x + w} ${Y} ${x + w} ${Y + r}V${base}Z"/>` : ''}</g>`;
+    if ((D.length - 1 - i) % every === 0) h += `<text x="${Math.min(L + bw * (i + .5), W - 20)}" y="${H - 6}" text-anchor="middle">${d.short}</text>`;
+    if (i === hi) h += `<text class="top" x="${Math.min(L + bw * (i + .5), W - 18)}" y="${Y - 7}" text-anchor="middle">${num(d.v)}명</text>`; });
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = h;
+  const tip = $('#tip'), on = e => { const g = e.target.closest('[data-tip]'); if (!g) return tip.classList.remove('on'); const d = D[g.dataset.tip], b = g.getBoundingClientRect();
+    tip.innerHTML = `<b>${num(d.v)}명</b>${d.long}`; tip.classList.add('on'); tip.style.transform = `translate(${Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, b.left + b.width / 2 - tip.offsetWidth / 2))}px,${Math.max(8, b.top - tip.offsetHeight - 4)}px)`; };
+  svg.onpointermove = svg.onpointerdown = on; svg.onfocusin = on; svg.onpointerleave = svg.onfocusout = () => tip.classList.remove('on');
+}
+const ro = new ResizeObserver(() => { const s = $('#ch'); if (s?.clientWidth && s.clientWidth !== lastW) chart(loadStats(period).series); }); ro.observe(view);
+
+/* ---------- 누르기와 입력 ---------- */
+view.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return; const D = b.dataset, id = b.closest('li')?.dataset.id;
+  if (D.cat) { cat = D.cat; return drawWorks(); }
+  if (D.period) { period = D.period === 'm' ? 'm' : +D.period; return drawStats(); }
+  if (D.setcat) { ed.v.cat = D.setcat; if (['Poster', 'Website', ''].includes(ed.v.category)) ed.v.category = D.setcat === 'web' ? 'Website' : 'Poster'; return drawEdit(); }
+  if (D.mv) { const [i, d] = D.mv.split(',').map(Number), M = ed.v.more; [M[i], M[i + d]] = [M[i + d], M[i]]; return drawEdit(); }
+  if (D.mdel) { ed.v.more.splice(+D.mdel, 1); return drawEdit(); }
+  if (D.tdel) { ed.v.text.splice(+D.tdel, 1); return drawEdit(); }
+  if (D.idel) { ed.v.info.splice(+D.idel, 1); return drawEdit(); }
+  switch (D.act) {
+    case 'new': return start('work', { id: 'n' + Date.now(), cat, title: '', category: cat === 'web' ? 'Website' : 'Poster', client: '', summary: '', scope: '', url: '', fictional: false, show: true, img: '', thumb: '', more: [] }, true);
+    case 'edit': return start('work', works.find(w => w.id === id));
+    case 'up': case 'down': { const act = D.act; place(id, inCat().findIndex(w => w.id === id) + (act === 'up' ? -1 : 1)); return view.querySelector(`[data-id="${id}"] [data-act=${act}]:enabled`)?.focus(); }
+    case 'show': { const w = works.find(w => w.id === id); if (!w.show && !w.img) return toast('공개하려면 대표 이미지가 필요합니다.'); return commit(works.map(x => x === w ? { ...w, show: !w.show } : x), w.show ? '사이트에서 숨겼습니다.' : '사이트에 공개했습니다.'); }
+    case 'save': return save();
+    case 'cancel': if (!await leaveOk()) return; if (ed.kind === 'work') { ed = null; drawWorks(); } else start(ed.kind, ed.kind === 'about' ? about : contact); return;
+    case 'del': { const v = ed.v; if (!await ask(`'${v.title || '제목 없는 작품'}'을 삭제할까요? 잠시 안 보이게만 하려면 삭제 대신 숨김을 쓰시면 됩니다.`, '삭제')) return; ed = null; return commit(works.filter(w => w.id !== v.id), '작품을 삭제했습니다.'); }
+    case 'tadd': ed.v.text.push(''); drawEdit(); return $(`#t-${ed.v.text.length - 1}`).focus();
+    case 'iadd': ed.v.info.push(['', '']); drawEdit(); return $(`#ik-${ed.v.info.length - 1}`).focus();
+  }
+});
+view.addEventListener('input', e => { const t = e.target, D = t.dataset; if (!ed || D.up) return; const val = t.type === 'checkbox' ? t.checked : t.value;
+  if (D.f) ed.v[D.f] = val; else if (D.m) ed.v.more[D.m].name = val; else if (D.mw) ed.v.more[D.mw].wide = val; else if (D.t) ed.v.text[D.t] = val; else if (D.i) { const [i, k] = D.i.split(','); ed.v.info[i][k] = val; }
+  $('#err').textContent = ''; preview(); });
+view.addEventListener('change', e => { const k = e.target.dataset.up; if (k) upload(k, e.target.files); });
+
+// 끌어서 놓기: 파일은 이미지 칸에, 작품 줄은 순서 바꾸기
+let dragId = null;
+const mark = el => { view.querySelectorAll('.over').forEach(x => x.classList.remove('over')); el?.classList.add('over'); };
+view.addEventListener('dragstart', e => { const li = e.target.closest?.('li[draggable]'); if (!li) return; dragId = li.dataset.id; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', ''); li.classList.add('drag'); });
+view.addEventListener('dragover', e => { e.preventDefault(); mark(dragId ? e.target.closest('li[draggable]') : e.target.closest('[data-drop]')); });
+view.addEventListener('drop', e => { e.preventDefault(); mark(); const z = e.target.closest('[data-drop]'), li = e.target.closest('li[draggable]');
+  if (dragId && li) { const to = inCat().findIndex(w => w.id === li.dataset.id); place(dragId, to); } else if (z && !dragId) upload(z.dataset.drop, e.dataTransfer.files); });
+view.addEventListener('dragend', () => { dragId = null; mark(); view.querySelectorAll('.drag').forEach(x => x.classList.remove('drag')); });
+
+/* ---------- 화면 이동 ---------- */
+const PAGES = ['works', 'about', 'contact', 'stats'], page = () => PAGES.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'works';
+let here = '';
+function route() {
+  if ($('#app').hidden) return;
+  here = page(); ed = null; $('#tip').classList.remove('on'); $('#toast').classList.remove('on');
+  document.querySelectorAll('#nav a').forEach(a => a.hash === '#' + here ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  ({ works: drawWorks, about: () => start('about', about), contact: () => start('contact', contact), stats: drawStats })[here]();
+  view.scrollTop = 0;
+}
+$('#nav').addEventListener('click', async e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); if (!await leaveOk()) return; if (location.hash === a.hash) route(); else location.hash = a.hash; });
+addEventListener('hashchange', async () => { if (page() === here && !ed) return; if (dirty()) { const to = location.hash; history.replaceState(null, '', '#' + here); if (!await leaveOk()) return; ed = null; history.replaceState(null, '', to); } route(); });
+addEventListener('beforeunload', e => { if (dirty()) e.preventDefault(); });
+const enter = on => { $('#login').hidden = on; $('#app').hidden = !on; if (on) { route(); view.focus(); } };
+$('#loginForm').addEventListener('submit', e => { e.preventDefault(); enter(true); });
+$('#logout').addEventListener('click', async () => { if (!await leaveOk()) return; ed = null; enter(false); });
