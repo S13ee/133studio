@@ -246,8 +246,10 @@ function worldTargets() {
   });
   return out;
 }
-// 세로 화면에서만: 133은 계단 통로 왼쪽 벽, S는 상자 좌대 윗면 (사용자 표시 위치)
-const PORTRAIT_AT = { '133': new THREE.Vector3(-8, 5.76, -3.73), S: new THREE.Vector3(BOXP.x, BOXP.h, BOXP.z),
+// 화면 비율이 달라져도 자리가 고정되는 글자: S는 상자 좌대 윗면, T는 그 오른쪽 앞 바닥, U는 T 뒤 (서로 겹쳐 보이지 않게)
+const WIDE_AT = { S: new THREE.Vector3(BOXP.x, BOXP.h, BOXP.z), T: new THREE.Vector3(-.75, 0, 3.5), U: new THREE.Vector3(-1.04, 0, .89) };
+// 세로 화면: 133은 계단 통로 왼쪽 벽, S는 안쪽으로 옮긴 상자 좌대 윗면
+const PORTRAIT_AT = { '133': new THREE.Vector3(-8, 5.76, -3.73), S: new THREE.Vector3(BOX_TALL[0], BOXP.h, BOX_TALL[1]),
   T: new THREE.Vector3(-.48, 0, 2.41), U: new THREE.Vector3(-.81, 0, .03), I: new THREE.Vector3(4.02, 0, 1.4), O: new THREE.Vector3(5.6, 0, 2.04) };
 // 세로 화면: 문이 화면 안에 들어오도록 카메라를 오른쪽으로 살짝 옮김
 const PAN = new THREE.Vector3(), _tgt = new THREE.Vector3();
@@ -256,7 +258,7 @@ const toScreen = v => { const p = v.clone().project(camera); return [(p.x + 1) /
 function placeLetters() {
   const W = innerWidth, H = VH(), k = Math.min(W / REF.w, H / REF.h);
   PAN.set(0, 0, 0);
-  { const [bx, bz] = isPortrait() ? BOX_TALL : BOX_WIDE; boxStand.position.x = PORTRAIT_AT.S.x = bx; boxStand.position.z = PORTRAIT_AT.S.z = bz; }
+  { const [bx, bz] = isPortrait() ? BOX_TALL : BOX_WIDE; boxStand.position.x = bx; boxStand.position.z = bz; }
   if (isPortrait()) PAN.subVectors(TARGET, CAM).cross(camera.up).setY(0).normalize().multiplyScalar(.55);
   camera.position.copy(CAM).add(PAN); camera.lookAt(_tgt.copy(TARGET).add(PAN)); camera.updateMatrixWorld(); scene.updateMatrixWorld(true);
   if (isPortrait()) {                              // 133 묶음을 표시 지점 가운데에
@@ -272,7 +274,7 @@ function placeLetters() {
     const hPx = h * k, wPx = hPx * L.w / LOGO.pxH;
     let cx = x / REF.w * W + wPx / 2;
     let by = y / REF.h * H + hPx, hit = null;
-    if (ch === 'S' || (isPortrait() && PORTRAIT_AT[ch])) [cx, by] = toScreen(PORTRAIT_AT[ch]);
+    const at = (isPortrait() ? PORTRAIT_AT : WIDE_AT)[ch]; if (at) [cx, by] = toScreen(at);
     // 글자 바닥 중앙 아래의 면 찾기: 윗면(바닥·좌대 위)이 아니면 조금씩 아래로 내려가며 찾음
     for (let step = 0; step < 40 && !hit; step++, by += 4) {
       ray.setFromCamera(new THREE.Vector2(cx / W * 2 - 1, -(by / H * 2 - 1)), camera);

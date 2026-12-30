@@ -607,7 +607,7 @@ function worldTargets() {
   return out;
 }
 // 세로 화면에서만: 133은 계단 통로 왼쪽 벽, S는 상자 좌대 윗면 (사용자 표시 위치)
-const PORTRAIT_AT = { '133': new THREE.Vector3(-8, 5.76, -3.73), S: new THREE.Vector3(-2.97, 1.4, 1.53),
+const PORTRAIT_AT = { '133': new THREE.Vector3(-8, 5.76, -3.73), S: new THREE.Vector3(-2.2, 1.4, .9),
   T: new THREE.Vector3(-.48, 0, 2.41), U: new THREE.Vector3(-.81, 0, .03), I: new THREE.Vector3(4.02, 0, 1.4), O: new THREE.Vector3(5.6, 0, 2.04) };
 // 세로 화면: 문이 화면 안에 들어오도록 카메라를 오른쪽으로 살짝 옮김
 const PAN = new THREE.Vector3(), _tgt = new THREE.Vector3();
@@ -631,6 +631,7 @@ function placeLetters() {
     let cx = x / REF.w * W + wPx / 2;
     let by = y / REF.h * H + hPx, hit = null;
     if (isPortrait() && PORTRAIT_AT[ch]) [cx, by] = toScreen(PORTRAIT_AT[ch]);
+    else if (ch === 'S') [cx, by] = toScreen(new THREE.Vector3(BOXP.x, BOXP.h, BOXP.z));   // S는 좌대 윗면 가운데
     // 글자 바닥 중앙 아래의 면 찾기: 윗면(바닥·좌대 위)이 아니면 조금씩 아래로 내려가며 찾음
     for (let step = 0; step < 40 && !hit; step++, by += 4) {
       ray.setFromCamera(new THREE.Vector2(cx / W * 2 - 1, -(by / H * 2 - 1)), camera);
