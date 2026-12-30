@@ -107,7 +107,7 @@ body.nogl :is(#type,#replay,#enter){display:none}
 
 /* 소개: 로고 색이 검정과 모래색을 오감. 밝은 면은 로고보다 가로세로 40% 크게 (viewBox에 여백 포함). 화면이 낮아 넘치면 위에서부터 보이고 스크롤 */
 .about{flex:1;overflow:auto;padding:28px 8.4%;display:grid;grid-template-columns:28% minmax(0,1fr);gap:15.8%;align-content:safe center;align-items:center;word-break:keep-all}   /* 좌우 여백을 같게 */
-.about .mark{display:block;width:100%;height:auto;background:#f6f0e2;fill:#000;animation:logo 7s ease-in-out infinite}
+.about .mark svg{display:block;width:100%;height:auto;background:#f6f0e2;fill:#000;animation:logo 7s ease-in-out infinite}
 @keyframes logo{0%,28%{fill:#000}50%,78%{fill:#c6b38f}100%{fill:#000}}
 .about .col{display:grid;gap:24px;align-content:start}
 .about p{font-size:16px;line-height:1.7}
@@ -203,7 +203,7 @@ body.nogl :is(#type,#replay,#enter){display:none}
   .bar{margin:0 16px 22px}
 
   .about{grid-template-columns:minmax(0,1fr);gap:46px;padding:20px 16px}
-  .about .mark{width:50%;margin:0 auto}
+  .about .mark svg{width:50%;margin:0 auto}
   .about .col{gap:26px}
   .about dl{grid-template-columns:84px minmax(0,1fr)}
   .contact{padding:0 16px}
