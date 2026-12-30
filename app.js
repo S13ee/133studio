@@ -1,7 +1,15 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-const CONTENT = await fetch('content.json').then(r => r.json());   // 글과 작품 목록은 모두 content.json 에
+// 글과 작품 목록: 관리자에서 저장한 내용(Supabase). 못 받아 오면(멈춤, 2.5초 넘음, 저장 전) 기본값 content.json
+const SB = globalThis.S133;
+const CONTENT = await (async () => {
+  if (SB?.key) try {
+    const r = await fetch(SB.url + '/rest/v1/s133_content?key=eq.public&select=data', { headers: { apikey: SB.key }, signal: AbortSignal.timeout(2500) }), rows = r.ok ? await r.json() : [];
+    if (rows[0]?.data?.design) return rows[0].data;
+  } catch {}
+  return fetch('content.json').then(r => r.json());
+})();
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 await Promise.race([document.fonts.load('600 100px Pretendard'), new Promise(r => setTimeout(r, 3500))]).catch(() => {});
 
@@ -583,6 +591,19 @@ async function applyRoute() {
   if (i >= 0) openWork(i);
 }
 addEventListener('hashchange', route); if (location.hash.length > 1) route();
+
+/* ---------- 방문 기록: 공개 주소에서만, 관리자로 로그인한 적이 있는 기기는 빼고 ---------- */
+{ const admin = (() => { try { return localStorage.getItem('s133-admin'); } catch { return null; } })();
+  if (SB?.key && !admin && !navigator.webdriver && /^(www\.)?133studio\.co\.kr$/.test(location.hostname)) {
+    const send = o => navigator.sendBeacon?.('/api/visit/', JSON.stringify(o));
+    const name = () => { const h = location.hash.slice(1); return ['work', 'website', 'about', 'contact'].includes(h) || WORKS.some(w => 'work-' + w.img === h) ? h : 'home'; };
+    let page = name(), t = document.hidden ? 0 : Date.now();
+    const flush = () => { if (!t) return; const s = Math.min(300, Math.round((Date.now() - t) / 1000)); t = 0; if (s) send({ p: page, s }); };   // 켜 두고 자리를 비운 시간은 5분까지만
+    send({ p: page, v: 1 });
+    addEventListener('hashchange', () => { const n = name(); if (n === page) return; flush(); page = n; t = Date.now(); send({ p: page, v: 1 }); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); else t = Date.now(); });
+    addEventListener('pagehide', flush);
+  } }
 
 /* ---------- 소개·연락처 내용 채우기 ---------- */
 { const A = CONTENT.about, C = CONTENT.contact;
