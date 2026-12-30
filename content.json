@@ -1,0 +1,122 @@
+{
+  "about": {
+    "text": [
+      {
+        "body": "133studio는 공간과 그 안팎에서 만나는 모든 시각물을 디자인합니다."
+      },
+      {
+        "body": "내용을 충분히 이해하고, 가장 잘 어울리는 형식을 찾아갑니다. 공간, 종이, 화면 등 어디에서든 함께하는 사람들의 기억에 오래 남는 디자인을 만듭니다."
+      }
+    ],
+    "info": [
+      [
+        "분야",
+        "전시·공간 디자인, 그래픽 디자인, 편집 디자인"
+      ],
+      [
+        "시작",
+        "2026"
+      ]
+    ]
+  },
+  "contact": {
+    "email": "eebseel@gmail.com",
+    "note": "작업 범위, 일정, 예산을 함께 알려주시면 빠르게 답변드립니다."
+  },
+  "design": [
+    {
+      "title": "보이는 것은 보이지 않는다 (Ver. 2)",
+      "img": "w3",
+      "ar": 0.7513,
+      "bg": "#141414",
+      "dark": true,
+      "category": "Poster · Exhibition",
+      "summary": "권재이 작가의 첫 개인전 《보이는 것은 보이지 않는다》의 포스터입니다. 전시 컨셉과 주제 설정부터 디자인, 디스플레이, 설치까지 맡았습니다.",
+      "client": "GWON Jaei",
+      "scope": "전시 컨셉·주제 설정, 그래픽 디자인(포스터, 현수막, 리플렛, 캡션), 전시 디스플레이·설치, 웹사이트 제작, 작가 글 편집",
+      "more": [
+        [
+          "Website & Printed Matter",
+          "5/4",
+          "w",
+          "works/w3_2.jpg"
+        ],
+        [
+          "Exhibition View 01",
+          "4/3",
+          "",
+          "works/w3_4.jpg"
+        ],
+        [
+          "Banner",
+          "4/3",
+          "",
+          "works/w3_3.jpg"
+        ],
+        [
+          "Exhibition View 02",
+          "50/23",
+          "w",
+          "works/w3_1.jpg"
+        ]
+      ]
+    },
+    {
+      "title": "보이는 것은 보이지 않는다 (Ver. 1)",
+      "img": "w1",
+      "ar": 0.7513,
+      "bg": "#e6e8e4",
+      "summary": "권재이 작가의 첫 개인전을 위해 만든 포스터 시안입니다. 실제 전시에는 Ver. 2가 사용되었습니다.",
+      "client": "GWON Jaei",
+      "scope": "그래픽 디자인"
+    },
+    {
+      "title": "In Layers Seeing What Stays",
+      "img": "w2",
+      "ar": 0.7071,
+      "bg": "#d9c9d2",
+      "fictional": true,
+      "summary": "가상의 전시를 설정해 만든 포스터입니다. 실제로 열리는 전시가 아닙니다.",
+      "client": "가상 프로젝트",
+      "scope": "컨셉, 그래픽 디자인"
+    },
+    {
+      "title": "Blurred Garden",
+      "img": "w4",
+      "ar": 0.7071,
+      "bg": "#8e9aae",
+      "fictional": true,
+      "summary": "가상의 전시를 설정해 만든 포스터입니다. 실제로 열리는 전시가 아닙니다.",
+      "client": "가상 프로젝트",
+      "scope": "컨셉, 그래픽 디자인"
+    }
+  ],
+  "web": [
+    {
+      "title": "133 STUDIO Portfolio (Ver. 1)",
+      "img": "web1",
+      "url": "/archive/2026/",
+      "bg": "#cfcfcf",
+      "client": "Personal Work",
+      "summary": "3D 전시공간을 첫 화면으로 둔 133 STUDIO 웹사이트의 이전 버전입니다. 작업물 자리는 빈 화면으로 두었습니다."
+    },
+    {
+      "title": "GWON Jaei Solo Exhibition",
+      "img": "web2",
+      "url": "https://gwonjaei.vercel.app",
+      "bg": "#2a2a2a",
+      "dark": true,
+      "client": "GWON Jaei",
+      "summary": "권재이 작가의 첫 개인전 《보이는 것은 보이지 않는다》를 위한 전시 웹사이트입니다. 작품 16점, 작가노트, 방명록을 담았습니다."
+    },
+    {
+      "title": "Vibe for Two",
+      "img": "web3",
+      "url": "https://vibefortwo.vercel.app",
+      "bg": "#2b2b2b",
+      "dark": true,
+      "client": "Personal Work",
+      "summary": "두 사람이 함께하는 바이브 코딩 스터디의 프로젝트를 기록하고 관리하는 웹사이트입니다."
+    }
+  ]
+}
