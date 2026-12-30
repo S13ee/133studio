@@ -103,13 +103,12 @@ function fadeTex(dark0 = .35) {
   gate.position.set(LX + SW / 2, CH / 2, BZ - T / 2); gate.castShadow = true; scene.add(gate); }
 // 좌대 (세 개를 함께 앞으로)
 const PX = 0.6, PZ = 2.6;
-const BOXP = { x: -2.95, z: 2.75, w: 1.75, h: .8 };   // 133 좌대
+const BOXP = { w: 1.75, h: .8 };   // S 좌대 (자리는 아래 AT 의 S)
 const DISC = { x: 1.3 + PX, z: -3.0 + PZ, r: 1.7, h: .8 };     // STUDIO 좌대
 const TALL = { x: -1.4 + PX, z: -4.4 + PZ, r: .75, h: 2.3 };  // 비너스 좌대
 cyl(TALL.r, TALL.h, TALL.x, TALL.z);
 cyl(DISC.r, DISC.h, DISC.x, DISC.z);
-const boxStand = box(BOXP.w, BOXP.h, BOXP.w, BOXP.x, BOXP.h / 2, BOXP.z);
-const BOX_WIDE = [BOXP.x, BOXP.z], BOX_TALL = [-2.3, 1.75];   // 세로 화면에서는 S가 잘리지 않게 좌대를 안쪽으로
+const boxStand = box(BOXP.w, BOXP.h, BOXP.w, 0, BOXP.h / 2, 0);
 
 /* ---------- 기하학 모빌 (천장에 매달려 천천히 회전) ---------- */
 const mob = new THREE.Group(); mob.position.set(4.6, CH, -.4); mob.scale.setScalar(.62); scene.add(mob);
@@ -204,9 +203,8 @@ const REF = { w: 1013, h: 677 };
 const TYPE = [                                   // [글자, 왼쪽, 위, 높이]  (기준 이미지 픽셀)
   ['1', 21, 28, 110], ['3a', 94, 28, 110], ['3b', 184, 28, 110],        // STUDIO 글자 높이(약 107)와 비슷하게
 ];
-// STUDIO: 기본 시점에서 이 자리·크기로 보이도록 공간 안 바닥/좌대 윗면에 세움
-const SPOTS = [ ['S', 107, 305, 108], ['T', 192, 510, 106], ['U', 327, 456, 107],
-                ['D', 531, 392, 107], ['I', 679, 435, 107], ['O', 798, 531, 107] ];
+// STUDIO: 바닥이나 좌대 윗면에 세움. [글자, 높이, 왼쪽, 위] (기준 이미지 픽셀). 왼쪽·위는 AT 에 자리가 없을 때만 쓰임
+const SPOTS = [ ['S', 108], ['T', 106], ['U', 107], ['D', 107, 531, 392], ['I', 107, 679, 435], ['O', 107, 798, 531] ];
 const typeEl = $('#type');
 const typeSvgs = LOGO.big.d.trim().split(/(?=M)/).map(d => {   // 로고 벡터에서 숫자 하나씩
   const xs = d.match(/-?\d+\.?\d*/g).map(Number).filter((_, k) => k % 2 === 0);
@@ -246,35 +244,35 @@ function worldTargets() {
   });
   return out;
 }
-// 화면 비율이 달라져도 자리가 고정되는 글자: S는 상자 좌대 윗면, T는 그 오른쪽 앞 바닥, U는 T 뒤 (서로 겹쳐 보이지 않게)
-const WIDE_AT = { S: new THREE.Vector3(BOXP.x, BOXP.h, BOXP.z), T: new THREE.Vector3(-.75, 0, 3.5), U: new THREE.Vector3(-1.04, 0, .89) };
-// 세로 화면: 133은 계단 통로 왼쪽 벽, S는 안쪽으로 옮긴 상자 좌대 윗면
-const PORTRAIT_AT = { '133': new THREE.Vector3(-8, 5.76, -3.73), S: new THREE.Vector3(BOX_TALL[0], BOXP.h, BOX_TALL[1]),
-  T: new THREE.Vector3(-.48, 0, 2.41), U: new THREE.Vector3(-.81, 0, .03), I: new THREE.Vector3(4.02, 0, 1.4), O: new THREE.Vector3(5.6, 0, 2.04) };
+// 공간 속에 자리를 고정한 글자 (S는 상자 좌대 윗면이고, 좌대도 S를 따라 옮겨짐. 133은 세로 화면에서만 계단 통로 왼쪽 벽)
+const at = (x, y, z) => new THREE.Vector3(x, y, z);
+const AT = {
+  wide: { S: at(-2.95, BOXP.h, 2.75), T: at(-.75, 0, 3.5), U: at(-1.04, 0, .89) },
+  tall: { 133: at(-8, 5.76, -3.73), S: at(-2.3, BOXP.h, 1.75), T: at(-.48, 0, 2.41), U: at(-.81, 0, .03), I: at(4.02, 0, 1.4), O: at(5.6, 0, 2.04) },
+};
 // 세로 화면: 문이 화면 안에 들어오도록 카메라를 오른쪽으로 살짝 옮김
 const PAN = new THREE.Vector3(), _tgt = new THREE.Vector3();
 const isPortrait = () => innerWidth / VH() < .8;
 const toScreen = v => { const p = v.clone().project(camera); return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * VH()]; };
 function placeLetters() {
   const W = innerWidth, H = VH(), k = Math.min(W / REF.w, H / REF.h);
+  const tall = isPortrait(), fixed = tall ? AT.tall : AT.wide;
+  boxStand.position.x = fixed.S.x; boxStand.position.z = fixed.S.z;
   PAN.set(0, 0, 0);
-  { const [bx, bz] = isPortrait() ? BOX_TALL : BOX_WIDE; boxStand.position.x = bx; boxStand.position.z = bz; }
-  if (isPortrait()) PAN.subVectors(TARGET, CAM).cross(camera.up).setY(0).normalize().multiplyScalar(.55);
+  if (tall) PAN.subVectors(TARGET, CAM).cross(camera.up).setY(0).normalize().multiplyScalar(.55);
   camera.position.copy(CAM).add(PAN); camera.lookAt(_tgt.copy(TARGET).add(PAN)); camera.updateMatrixWorld(); scene.updateMatrixWorld(true);
-  if (isPortrait()) {                              // 133 묶음을 표시 지점 가운데에
+  if (tall) {                                      // 133 묶음을 표시 지점 가운데에
     const s133 = .88, x0 = TYPE[0][1], hh = TYPE[0][3] * k * s133;   // 133: 계단 통로 왼쪽 벽 (공간 속 지점), 세로 화면에선 조금 작게
     const last = typeSvgs[2], wAll = (TYPE[2][1] - x0) * k * s133 + hh * last.dataset.ar;
-    let [px, py] = toScreen(PORTRAIT_AT['133']); px = Math.max(px, 12 + wAll / 2);
+    let [px, py] = toScreen(fixed[133]); px = Math.max(px, 12 + wAll / 2);
     TYPE.forEach(([, x], i) => { const el = typeSvgs[i]; el.style.left = (px - wAll / 2 + (x - x0) * k * s133) + 'px'; el.style.top = (py - hh / 2) + 'px'; el.style.height = hh + 'px'; el.style.width = (hh * el.dataset.ar) + 'px'; });
   }
-  scene.getObjectByName('venus')?.scale.setScalar(isPortrait() ? 1.35 : 1);   // 세로 화면에서는 조각상을 조금 크게
+  scene.getObjectByName('venus')?.scale.setScalar(tall ? 1.35 : 1);   // 세로 화면에서는 조각상을 조금 크게
   const targets = worldTargets(), fwd = new THREE.Vector3(); camera.getWorldDirection(fwd);
-  SPOTS.forEach(([ch, x, y, h], i) => {
+  SPOTS.forEach(([ch, h, x, y], i) => {
     const g = spotLetters[i], L = LOGO.px[ch];
-    const hPx = h * k, wPx = hPx * L.w / LOGO.pxH;
-    let cx = x / REF.w * W + wPx / 2;
-    let by = y / REF.h * H + hPx, hit = null;
-    const at = (isPortrait() ? PORTRAIT_AT : WIDE_AT)[ch]; if (at) [cx, by] = toScreen(at);
+    const hPx = h * k;
+    let [cx, by] = fixed[ch] ? toScreen(fixed[ch]) : [x / REF.w * W + hPx * L.w / LOGO.pxH / 2, y / REF.h * H + hPx], hit = null;
     // 글자 바닥 중앙 아래의 면 찾기: 윗면(바닥·좌대 위)이 아니면 조금씩 아래로 내려가며 찾음
     for (let step = 0; step < 40 && !hit; step++, by += 4) {
       ray.setFromCamera(new THREE.Vector2(cx / W * 2 - 1, -(by / H * 2 - 1)), camera);
