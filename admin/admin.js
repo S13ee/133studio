@@ -8,11 +8,17 @@ const view = $('#view');
 const C = await fetch(BASE + 'content.json').then(r => r.json());
 const file = p => BASE + p;
 const toItem = (r, cat) => ({ id: r.img, cat, title: r.title, category: r.category || (cat === 'web' ? 'Website' : 'Poster'), client: r.client || '', summary: r.summary || '',
-  scope: r.scope || (cat === 'web' ? '기획, UI 디자인, 개발, 배포' : ''), url: r.url || '', fictional: !!r.fictional, show: true,
-  img: file(`works/${r.img}.jpg`), thumb: file(`works/${r.img}_t.jpg`), more: (r.more || []).map(([name, , w, src]) => ({ name, wide: !!w, src: file(src) })) });
+  scope: r.scope || (cat === 'web' ? '기획, UI 디자인, 개발, 배포' : ''), url: r.url || '', ar: r.ar || 1.6, bg: r.bg || '', dark: !!r.dark, fictional: !!r.fictional, show: true,
+  img: file(`works/${r.img}.jpg`), thumb: file(`works/${r.img}_t.jpg`), more: (r.more || []).map(([name, ar, w, src]) => ({ name, ar, wide: !!w, src: file(src) })) });
 let works = [...C.design.map(r => toItem(r, 'design')), ...C.web.map(r => toItem(r, 'web'))];
 let about = { text: C.about.text.map(t => t.body), info: C.about.info.map(p => [...p]) };
 let contact = { info: [['Email', C.contact.email], ['의뢰 안내', C.contact.note]] };
+// 사이트가 읽는 모양(content.json)으로. 실제 연결 때는 이 자리에서 저장하고, 지금은 미리보기 사이트에만 전달
+const blobs = {};                                  // 새로 올린 이미지: 주소 → 파일
+const toSite = w => ({ img: w.id, src: w.img, thumb: w.thumb, title: w.title, category: w.category, client: w.client, summary: w.summary, scope: w.scope, url: w.url || undefined, ar: w.ar, bg: w.bg, dark: w.dark, fictional: w.fictional, more: w.more.map(m => [m.name, m.ar, m.wide ? 'w' : '', m.src]) });
+const siteContent = () => ({ about: { text: about.text.map(body => ({ body })), info: about.info }, contact, design: works.filter(w => w.show && w.cat === 'design').map(toSite), web: works.filter(w => w.show && w.cat === 'web').map(toSite) });
+const FRAMED = parent !== self;
+function publish() { if (FRAMED) parent.postMessage({ content: siteContent(), blobs }, '*'); }
 const copy = o => JSON.parse(JSON.stringify(o));
 
 /* ---------- 알림과 확인 창 ---------- */
@@ -37,7 +43,9 @@ async function shrink(f) {
   c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k);
   const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(bm, 0, 0, c.width, c.height);
   let q = .88, b; do { b = await new Promise(r => c.toBlob(r, 'image/jpeg', q)); q -= .1; } while (b.size > 1e6 && q > .4);
-  return { src: URL.createObjectURL(b), info: `${mb(f.size)} → ${mb(b.size)}` };
+  const src = URL.createObjectURL(b); blobs[src] = b;
+  const t = document.createElement('canvas').getContext('2d'); t.drawImage(c, 0, 0, 1, 1); const [r, g, l] = t.getImageData(0, 0, 1, 1).data;   // 사진이 뜨기 전 바탕색
+  return { src, ar: +(c.width / c.height).toFixed(4), bg: `rgb(${r},${g},${l})`, dark: r + g + l < 330, info: `${mb(f.size)} → ${mb(b.size)}` };
 }
 
 /* ---------- 작품 목록 ---------- */
@@ -56,7 +64,7 @@ function drawWorks() {
     ${L.length ? '' : '<p style="padding:24px 0">아직 작품이 없습니다. 오른쪽 위의 작품 추가를 눌러 주세요.</p>'}
     <p class="hint" style="margin-top:16px">위에 있는 작품이 사이트에서 먼저 보입니다. 화살표를 누르거나 줄을 끌어서 순서를 바꿀 수 있습니다.</p>`;
 }
-function commit(next, msg) { const before = works; works = next; drawWorks(); toast(msg, () => { works = before; if (page() === 'works' && !ed) drawWorks(); }); }
+function commit(next, msg) { const before = works; works = next; publish(); drawWorks(); toast(msg, () => { works = before; publish(); if (page() === 'works' && !ed) drawWorks(); }); }
 function place(id, to) {                           // 같은 분류 안에서 to 번째로
   const L = inCat(), i = L.findIndex(w => w.id === id); if (to < 0 || to >= L.length || to === i) return;
   L.splice(to, 0, L.splice(i, 1)[0]);
@@ -132,15 +140,15 @@ function save() {
     if (ed.kind === 'about') about = copy(v); else contact = copy(v);
     start(ed.kind, v);
   }
-  toast('저장했습니다. (시안이라 실제 사이트는 그대로입니다)');
+  publish(); toast(FRAMED ? '저장했습니다. 사이트 보기를 누르면 바뀐 모습이 보입니다.' : '저장했습니다. (시안이라 실제 사이트는 그대로입니다)');
 }
 const leaveOk = async () => !dirty() || ask('저장하지 않은 내용이 있습니다. 저장하지 않고 나갈까요?', '나가기', '계속 고치기');
 async function upload(kind, files) {
   files = [...files]; if (!files.length || !ed) return; const E = ed; $('#err').textContent = '';
   let bad = '';
   for (const f of kind === 'cover' ? files.slice(0, 1) : files) try {
-    const { src, info } = await shrink(f);
-    if (kind === 'cover') Object.assign(E.v, { img: src, thumb: src, imgInfo: info }); else E.v.more.push({ name: '', wide: false, src });
+    const { src, info, ar, bg, dark } = await shrink(f);
+    if (kind === 'cover') Object.assign(E.v, { img: src, thumb: src, imgInfo: info, ar, bg, dark }); else E.v.more.push({ name: '', wide: false, ar, src });
   } catch (e) { bad = e.message; }
   if (ed === E) { drawEdit(); if (bad) fail(bad); }
 }
@@ -227,6 +235,11 @@ function route() {
 $('#nav').addEventListener('click', async e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); if (!await leaveOk()) return; if (location.hash === a.hash) route(); else location.hash = a.hash; });
 addEventListener('hashchange', async () => { if (page() === here && !ed) return; if (dirty()) { const to = location.hash; history.replaceState(null, '', '#' + here); if (!await leaveOk()) return; ed = null; history.replaceState(null, '', to); } route(); });
 addEventListener('beforeunload', e => { if (dirty()) e.preventDefault(); });
+// 사이트로: 보고 있던 화면에 맞는 곳으로 (작품 → 작품 목록, 소개 → About)
+document.querySelectorAll('.toSite').forEach(a => a.addEventListener('click', async e => { const h = $('#app').hidden ? '' : { works: cat === 'web' ? 'website' : 'work', about: 'about', contact: 'contact', stats: '' }[here];
+  e.preventDefault(); if (!await leaveOk()) return; if (ed) route();
+  if (FRAMED) parent.postMessage({ go: 'site', hash: h }, '*'); else location.href = BASE + (h && '#' + h); }));
+if (FRAMED) document.querySelector('.demo').hidden = true;
 const enter = on => { $('#login').hidden = on; $('#app').hidden = !on; if (on) { route(); view.focus(); } };
 $('#loginForm').addEventListener('submit', e => { e.preventDefault(); enter(true); });
 $('#logout').addEventListener('click', async () => { if (!await leaveOk()) return; ed = null; enter(false); });

@@ -31,6 +31,7 @@ img{display:block;max-width:100%}
 #login form{display:grid;gap:22px;width:min(340px,100%)}
 #login h1{font-size:36px;font-weight:400;letter-spacing:-.045em;line-height:1}
 #login .hint{color:var(--ink)}
+#login .toSite{justify-self:start}
 
 /* 틀 */
 #app{flex:1;min-height:0;display:grid;grid-template-columns:clamp(196px,14vw,220px) minmax(0,1fr)}
