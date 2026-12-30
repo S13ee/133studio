@@ -12,7 +12,7 @@ const toItem = (r, cat) => ({ id: r.img, cat, title: r.title, category: r.catego
   img: file(`works/${r.img}.jpg`), thumb: file(`works/${r.img}_t.jpg`), more: (r.more || []).map(([name, , w, src]) => ({ name, wide: !!w, src: file(src) })) });
 let works = [...C.design.map(r => toItem(r, 'design')), ...C.web.map(r => toItem(r, 'web'))];
 let about = { text: C.about.text.map(t => t.body), info: C.about.info.map(p => [...p]) };
-let contact = { email: C.contact.email, note: C.contact.note };
+let contact = { info: [['Email', C.contact.email], ['의뢰 안내', C.contact.note]] };
 const copy = o => JSON.parse(JSON.stringify(o));
 
 /* ---------- 알림과 확인 창 ---------- */
@@ -69,6 +69,9 @@ const start = (kind, v, isNew) => { ed = { kind, v: copy(v), was: JSON.stringify
 const dirty = () => ed && JSON.stringify(ed.v) !== ed.was;
 const fld = (k, label, o = {}) => `<label class="f">${label}${o.hint ? `<small>${o.hint}</small>` : ''}${o.area ? `<textarea id="f-${k}" data-f="${k}">${esc(ed.v[k])}</textarea>` : `<input id="f-${k}" data-f="${k}" value="${esc(ed.v[k])}" ${o.attr || ''}>`}</label>`;
 const saveBar = (extra = '') => `<p class="err" id="err" role="alert"></p><div class="bar"><button class="btn" data-act="save">저장</button><button class="btn line" data-act="cancel">취소</button><span class="hint" id="state"></span><span class="sp"></span>${extra}</div>`;
+// 칸마다 붙는 ↑ ↓ ✕ (k = 'text' 문단 | 'info' 항목 줄)
+const tools = (k, i, name) => { const n = ed.v[k].length; return `<span class="tools"><button class="ic" data-move="${k},${i},-1" aria-label="${esc(name)} 위로" ${i ? '' : 'disabled'}>↑</button><button class="ic" data-move="${k},${i},1" aria-label="${esc(name)} 아래로" ${i < n - 1 ? '' : 'disabled'}>↓</button><button class="ic" data-drop1="${k},${i}" aria-label="${esc(name)} 지우기" ${n > 1 ? '' : 'disabled'}>✕</button></span>`; };
+const pairs = (a, b) => ed.v.info.map(([k, x], i) => `<div class="pair"><label class="f">항목<textarea class="one" rows="1" id="ik-${i}" data-i="${i},0" placeholder="${a}">${esc(k)}</textarea></label><label class="f">내용<textarea class="one" rows="1" id="iv-${i}" data-i="${i},1" placeholder="${b}">${esc(x)}</textarea></label>${tools('info', i, k || `${i + 1}번째 칸`)}</div>`).join('') + '<div><button class="btn line" data-add="info">칸 추가</button></div>';
 const DRAW = {
   work() {
     const v = ed.v, web = v.cat === 'web';
@@ -90,16 +93,15 @@ const DRAW = {
       <aside class="pv"><h2>사이트에서 보이는 모습</h2><div class="site" id="pv"></div></aside></div>`;
   },
   about() {
+    const T = ed.v.text;
     return `<div class="head"><h1>소개</h1></div><div class="edit"><div class="form">
-      ${ed.v.text.map((t, i) => `<div class="para"><label class="f">${i + 1}번째 문단${i ? '' : '<small>사이트에서 조금 굵게 보입니다</small>'}<textarea id="t-${i}" data-t="${i}">${esc(t)}</textarea></label>${ed.v.text.length > 1 ? `<button class="ic" data-tdel="${i}" aria-label="${i + 1}번째 문단 빼기">✕</button>` : ''}</div>`).join('')}
-      <div><button class="btn line" data-act="tadd">문단 추가</button></div>
-      <h2>정보</h2>
-      ${ed.v.info.map(([k, x], i) => `<div class="pair"><label class="f">항목<input id="ik-${i}" data-i="${i},0" value="${esc(k)}"></label><label class="f">내용<input id="iv-${i}" data-i="${i},1" value="${esc(x)}"></label><button class="ic" data-idel="${i}" aria-label="${esc(k)} 빼기">✕</button></div>`).join('')}
-      <div><button class="btn line" data-act="iadd">항목 추가</button></div>
+      ${T.map((t, i) => `<div class="para"><label class="f">${i + 1}번째 문단${i ? '' : '<small>사이트에서 조금 굵게 보입니다</small>'}<textarea id="t-${i}" data-t="${i}">${esc(t)}</textarea></label>${tools('text', i, `${i + 1}번째 문단`)}</div>`).join('')}
+      <div><button class="btn line" data-add="text">문단 추가</button></div>
+      <h2>정보</h2>${pairs('예: 분야', '예: 전시·공간 디자인')}
       ${saveBar()}</div><aside class="pv"><h2>사이트에서 보이는 모습</h2><div class="site abt" id="pv"></div></aside></div>`;
   },
   contact() {
-    return `<div class="head"><h1>연락처</h1></div><div class="edit"><div class="form">${fld('email', '메일 주소', { attr: 'type="email"' })}${fld('note', '의뢰 안내', { area: 1 })}${saveBar()}</div>
+    return `<div class="head"><h1>연락처</h1></div><div class="edit"><div class="form">${pairs('예: Instagram', '예: @아이디')}${saveBar()}</div>
       <aside class="pv"><h2>사이트에서 보이는 모습</h2><div class="site" id="pv"></div></aside></div>`;
   }
 };
@@ -107,7 +109,7 @@ const dl = rows => `<dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}<
 const PV = {
   work: v => `${v.img ? `<img src="${esc(v.img)}" alt="">` : '<div class="none">대표 이미지</div>'}<h3>${esc(v.title || '제목')}</h3><p class="meta">2026 · ${esc(v.category)}${v.fictional ? ' · 가상 프로젝트' : ''}</p><p class="sum">${esc(v.summary)}</p>${dl([['Client', v.client], ['Scope', v.scope], ...(v.cat === 'web' && v.url ? [['Site', 'Visit ↗']] : [])])}${v.more.length ? `<div class="mini">${v.more.map(m => `<img class="${m.wide ? 'w' : ''}" src="${esc(m.src)}" alt="${esc(m.name)}">`).join('')}</div>` : ''}`,
   about: v => v.text.map(t => `<p>${esc(t)}</p>`).join('') + dl(v.info),
-  contact: v => dl([['Email', v.email], ['의뢰 안내', v.note]])
+  contact: v => dl(v.info)
 };
 function drawEdit() { const y = view.scrollTop; view.innerHTML = DRAW[ed.kind](); view.scrollTop = y; preview(); }
 function preview() { $('#pv').innerHTML = PV[ed.kind](ed.v); $('#state').textContent = dirty() ? '저장하지 않은 내용이 있습니다.' : ''; }
@@ -120,8 +122,14 @@ function save() {
     if (v.cat === 'web' && v.url && !/^(https?:\/\/|\/)/.test(v.url)) return fail('웹사이트 주소는 https:// 로 시작해야 합니다.', '#f-url');
     works = ed.isNew ? [v, ...works] : works.map(w => w.id === v.id ? v : w); cat = v.cat; ed = null; drawWorks(); view.scrollTop = 0;
   } else {
-    if (ed.kind === 'contact' && !/^\S+@\S+\.\S+$/.test(v.email)) return fail('메일 주소를 확인해 주세요.', '#f-email');
-    if (ed.kind === 'about') { v.text = v.text.filter(t => t.trim()); v.info = v.info.filter(p => p[0].trim() && p[1].trim()); if (!v.text.length) { v.text = ['']; drawEdit(); return fail('소개 글을 한 문단 이상 적어 주세요.', '#t-0'); } about = copy(v); } else contact = copy(v);
+    v.info = v.info.map(p => p.map(x => x.trim())).filter(p => p[0] || p[1]);      // 둘 다 빈 칸은 저장하지 않음
+    if (v.text) v.text = v.text.map(t => t.trim()).filter(Boolean);
+    if (v.text && !v.text.length) { v.text = ['']; drawEdit(); return fail('소개 글을 한 문단 이상 적어 주세요.', '#t-0'); }
+    if (!v.info.length) v.info = [['', '']];
+    const h = v.info.findIndex(p => !p[0] || !p[1]); drawEdit();
+    if (h >= 0) return fail('항목 이름과 내용을 모두 적어 주세요.', v.info[h][0] ? `#iv-${h}` : `#ik-${h}`);
+    const m = v.info.findIndex(p => /^(e-?mail|이메일|메일)$/i.test(p[0]) && !/^\S+@\S+\.\S+$/.test(p[1])); if (m >= 0) return fail('메일 주소를 확인해 주세요.', `#iv-${m}`);
+    if (ed.kind === 'about') about = copy(v); else contact = copy(v);
     start(ed.kind, v);
   }
   toast('저장했습니다. (시안이라 실제 사이트는 그대로입니다)');
@@ -179,8 +187,9 @@ view.addEventListener('click', async e => {
   if (D.setcat) { ed.v.cat = D.setcat; if (['Poster', 'Website', ''].includes(ed.v.category)) ed.v.category = D.setcat === 'web' ? 'Website' : 'Poster'; return drawEdit(); }
   if (D.mv) { const [i, d] = D.mv.split(',').map(Number), M = ed.v.more; [M[i], M[i + d]] = [M[i + d], M[i]]; return drawEdit(); }
   if (D.mdel) { ed.v.more.splice(+D.mdel, 1); return drawEdit(); }
-  if (D.tdel) { ed.v.text.splice(+D.tdel, 1); return drawEdit(); }
-  if (D.idel) { ed.v.info.splice(+D.idel, 1); return drawEdit(); }
+  if (D.add) { const L = ed.v[D.add]; L.push(D.add === 'text' ? '' : ['', '']); drawEdit(); return $(`#${D.add === 'text' ? 't' : 'ik'}-${L.length - 1}`).focus(); }
+  if (D.move) { const [k, i, d] = D.move.split(','), L = ed.v[k], a = +i, z = a + +d; [L[a], L[z]] = [L[z], L[a]]; drawEdit(); return view.querySelector(`[data-move="${k},${z},${d}"]:enabled`)?.focus(); }
+  if (D.drop1) { const [k, i] = D.drop1.split(','), E = ed, L = E.v[k], x = L.splice(+i, 1)[0]; drawEdit(); return x.length && x.join?.('') !== '' ? toast('칸을 지웠습니다.', () => { if (ed === E) { L.splice(+i, 0, x); drawEdit(); } }) : null; }
   switch (D.act) {
     case 'new': return start('work', { id: 'n' + Date.now(), cat, title: '', category: cat === 'web' ? 'Website' : 'Poster', client: '', summary: '', scope: '', url: '', fictional: false, show: true, img: '', thumb: '', more: [] }, true);
     case 'edit': return start('work', works.find(w => w.id === id));
@@ -189,8 +198,6 @@ view.addEventListener('click', async e => {
     case 'save': return save();
     case 'cancel': if (!await leaveOk()) return; if (ed.kind === 'work') { ed = null; drawWorks(); } else start(ed.kind, ed.kind === 'about' ? about : contact); return;
     case 'del': { const v = ed.v; if (!await ask(`'${v.title || '제목 없는 작품'}'을 삭제할까요? 잠시 안 보이게만 하려면 삭제 대신 숨김을 쓰시면 됩니다.`, '삭제')) return; ed = null; return commit(works.filter(w => w.id !== v.id), '작품을 삭제했습니다.'); }
-    case 'tadd': ed.v.text.push(''); drawEdit(); return $(`#t-${ed.v.text.length - 1}`).focus();
-    case 'iadd': ed.v.info.push(['', '']); drawEdit(); return $(`#ik-${ed.v.info.length - 1}`).focus();
   }
 });
 view.addEventListener('input', e => { const t = e.target, D = t.dataset; if (!ed || D.up) return; const val = t.type === 'checkbox' ? t.checked : t.value;
