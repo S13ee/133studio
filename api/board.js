@@ -9,11 +9,11 @@ const hash = async pw => { const s = randomBytes(16).toString('hex'); return s +
 const same = async (pw, saved) => { const [s, h] = saved.split(':'); return timingSafeEqual(await mix(pw, s, 32), Buffer.from(h, 'hex')); };
 
 module.exports = async (req, res) => {
-  const H = req.headers, KEY = process.env.STATS_KEY;
+  const H = req.headers, KEY = (process.env.STATS_KEY || '').match(/[0-9a-f]{64}/)?.[0];   // 열쇠는 64글자. 붙여 넣을 때 섞인 빈칸·따옴표는 뺌
   const end = (code, o) => { res.statusCode = code; res.setHeader('content-type', 'application/json'); res.setHeader('cache-control', 'no-store'); res.end(JSON.stringify(o)); };
   if (req.method !== 'POST') return end(405, { error: 'method' });
   if (!/^https:\/\/(www\.)?133studio\.co\.kr$/.test(H.origin || '') && H.origin !== 'https://' + H.host) return end(403, { error: 'origin' });   // 우리 사이트에서 온 것만
-  if (!KEY || !SB.key) return end(503, { error: 'setup' });
+  if (!KEY || !SB.key) return end(503, { error: process.env.STATS_KEY ? 'form' : 'setup' });
   let b; try { b = typeof req.body === 'string' ? JSON.parse(req.body) : req.body; } catch { return end(400, { error: 'input' }); }
   const text = (v, min, max) => typeof v === 'string' && v.trim().length >= min && v.length <= max;
   if (!b || typeof b !== 'object' || typeof b.pw !== 'string' || b.pw.length < 4 || b.pw.length > 100) return end(400, { error: 'input' });
@@ -21,7 +21,7 @@ module.exports = async (req, res) => {
   const rpc = async (name, args) => {
     const r = await fetch(SB.url + '/rest/v1/rpc/' + name, { method: 'POST', headers: { apikey: SB.key, 'content-type': 'application/json' }, signal: AbortSignal.timeout(8000), body: JSON.stringify({ p_key: KEY, p_device, ...args }) });
     const o = await r.json().catch(() => null);
-    if (!r.ok) throw Object.assign(new Error(o?.message || 'supabase'), { status: r.status });
+    if (!r.ok) throw Object.assign(new Error(o?.message || 'supabase'), { status: r.status, code: o?.code });
     return o;
   };
   try {
@@ -37,6 +37,8 @@ module.exports = async (req, res) => {
     return end(200, { ok: await rpc('s133_board_remove', { p_id: b.id, p_pw: o.pw }) });
   } catch (e) {
     if (e.message === 'limit') return end(429, { error: 'limit' });
-    console.error('board', e.status, e.message); end(502, { error: 'server' });
+    console.error('board', e.status, e.code, e.message);
+    if (e.message === 'bad_key') return end(502, { error: 'key' });              // Vercel 의 STATS_KEY 와 Supabase 의 값이 다름
+    end(502, e.status ? { error: 'db', code: String(e.code || e.status).slice(0, 12) } : { error: 'net' });
   }
 };

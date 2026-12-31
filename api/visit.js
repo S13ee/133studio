@@ -5,7 +5,7 @@ const SB = require('../config.js');
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|kakaotalk-scrap|yeti|headless|lighthouse|monitor|curl|python|axios/i;
 
 module.exports = async (req, res) => {
-  const end = code => { res.statusCode = code; res.end(); }, H = req.headers, STATS_KEY = process.env.STATS_KEY;
+  const end = code => { res.statusCode = code; res.end(); }, H = req.headers, STATS_KEY = (process.env.STATS_KEY || '').match(/[0-9a-f]{64}/)?.[0];
   if (req.method !== 'POST') return end(405);
   if (!/^https:\/\/(www\.)?133studio\.co\.kr$/.test(H.origin || '') || BOT.test(H['user-agent'] || 'bot')) return end(204);
   if (!STATS_KEY || !SB.key) return end(503);                        // 설정이 빠졌을 때
