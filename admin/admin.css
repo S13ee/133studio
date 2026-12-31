@@ -70,6 +70,20 @@ h2{font-size:18px;font-weight:600;letter-spacing:-.02em}
 .sw[aria-checked=true] i{background:var(--ink)}
 .sw[aria-checked=true] i::after{transform:translateX(16px);background:var(--sand);opacity:1}
 
+/* 게시판 */
+#bn:not(:empty){margin-left:8px;min-width:20px;padding:0 6px;background:var(--ink);color:var(--sand);font-size:13px;line-height:20px;text-align:center}
+.blist{list-style:none;padding:0;border-top:1px solid var(--ink)}
+.blist button{display:flex;flex-wrap:wrap;align-items:center;gap:2px 18px;width:100%;min-height:60px;padding:8px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}
+.blist button:hover b{text-decoration:underline;text-underline-offset:4px}
+.blist b{flex:1 1 200px;font-size:16px;font-weight:600}
+.blist .st{min-width:62px;text-align:right}
+.blist .no{font-weight:700}
+.bform{max-width:760px}
+.bform dl{display:grid;grid-template-columns:92px minmax(0,1fr);border-top:1px solid var(--ink)}
+.bform :is(dt,dd){padding:10px 0;border-bottom:1px solid var(--line)}
+.bform dt{font-weight:600}
+.bform dd{white-space:pre-wrap}
+
 /* 고치기 */
 .edit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:clamp(28px,4vw,64px);align-items:start}
 .form{display:grid;gap:26px}

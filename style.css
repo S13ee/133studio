@@ -153,15 +153,17 @@ body.nogl :is(#type,#replay,#enter){display:none}
 .board .s{text-align:right}
 .board .s.y{font-weight:700}
 #bNone{margin:0;padding:56px 0;border:solid var(--ink);border-width:1px 0;text-align:center}
-.demo{margin:0 0 18px;font-size:13px;line-height:1.7}
-.demo button{all:unset;cursor:var(--hand);padding:6px 4px;text-decoration:underline;text-underline-offset:4px}
-.demo button[aria-pressed=true]{font-weight:700}
-.demo button:focus-visible{outline:2px solid var(--ink)}
+.board .notice .k{grid-column:1/3;font-weight:700}
+.board .notice .t{font-weight:600}
+#bMore{margin-top:20px}
+.txt{white-space:pre-wrap;overflow-wrap:anywhere}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.btn:disabled{opacity:.5}
 .btn{all:unset;box-sizing:border-box;cursor:var(--hand);min-height:44px;padding:0 20px;display:inline-grid;place-items:center;border:1px solid var(--ink);background:var(--ink);color:var(--sand);font-size:15px;font-weight:600}
 .btn.line{background:none;color:var(--ink)}
 .btn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .pv [hidden]{display:none}
-.pv form{display:grid;gap:12px}
+.pv form{position:relative;display:grid;gap:12px}
 .pv fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 24px;min-width:0}
 .pv .f{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:0;min-height:48px;border-bottom:1px solid var(--ink)}
 .pv .f input{width:100%;height:44px;padding:0;border:0;border-radius:0;background:none;color:inherit;font-family:inherit;font-size:16px;outline:0;cursor:text}
@@ -177,7 +179,6 @@ body.nogl :is(#type,#replay,#enter){display:none}
 .pv .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
 .pv .err{font-weight:600}
 .pv .err:empty{display:none}
-.demo{padding:8px 12px;border:1px dashed var(--ink)}
 
 /* ===== 작업 상세 ===== */
 #detail{position:fixed;inset:0;z-index:40;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .4s}

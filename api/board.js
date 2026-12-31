@@ -1,0 +1,41 @@
+// 문의 게시판: 글쓰기, 비밀글 열기, 자기 글 지우기. 사이트 → 이 서버 → Supabase
+// 비밀번호는 알아볼 수 없게 바꿔서 보내고, IP 주소는 하루 횟수를 세는 데만 바꾼 값으로 씀
+const { createHmac, randomBytes, scrypt, timingSafeEqual } = require('node:crypto');
+const { promisify } = require('node:util');
+const SB = require('../config.js');
+const mix = promisify(scrypt);
+const hash = async pw => { const s = randomBytes(16).toString('hex'); return s + ':' + (await mix(pw, s, 32)).toString('hex'); };
+const same = async (pw, saved) => { const [s, h] = saved.split(':'); return timingSafeEqual(await mix(pw, s, 32), Buffer.from(h, 'hex')); };
+
+module.exports = async (req, res) => {
+  const H = req.headers, KEY = process.env.STATS_KEY;
+  const end = (code, o) => { res.statusCode = code; res.setHeader('content-type', 'application/json'); res.setHeader('cache-control', 'no-store'); res.end(JSON.stringify(o)); };
+  if (req.method !== 'POST') return end(405, { error: 'method' });
+  if (!/^https:\/\/(www\.)?133studio\.co\.kr$/.test(H.origin || '') && H.origin !== 'https://' + H.host) return end(403, { error: 'origin' });   // 우리 사이트에서 온 것만
+  if (!KEY || !SB.key) return end(503, { error: 'setup' });
+  let b; try { b = typeof req.body === 'string' ? JSON.parse(req.body) : req.body; } catch { return end(400, { error: 'input' }); }
+  const text = (v, min, max) => typeof v === 'string' && v.trim().length >= min && v.length <= max;
+  if (!b || typeof b !== 'object' || typeof b.pw !== 'string' || b.pw.length < 4 || b.pw.length > 100) return end(400, { error: 'input' });
+  const ip = H['x-real-ip'] || String(H['x-forwarded-for'] || '').split(',')[0], p_device = createHmac('sha256', KEY).update('board|' + ip).digest('hex');
+  const rpc = async (name, args) => {
+    const r = await fetch(SB.url + '/rest/v1/rpc/' + name, { method: 'POST', headers: { apikey: SB.key, 'content-type': 'application/json' }, signal: AbortSignal.timeout(8000), body: JSON.stringify({ p_key: KEY, p_device, ...args }) });
+    const o = await r.json().catch(() => null);
+    if (!r.ok) throw Object.assign(new Error(o?.message || 'supabase'), { status: r.status });
+    return o;
+  };
+  try {
+    if (b.do === 'write') {
+      if (!['의뢰', '문의'].includes(b.kind) || !text(b.title, 1, 80) || !text(b.name, 1, 10) || !text(b.body, 1, 3000) || !text(b.contact ?? '', 0, 80) || b.agree !== true) return end(400, { error: 'input' });
+      if (b.site || !(b.took > 2500)) return end(400, { error: 'spam' });          // 숨은 칸을 채웠거나 사람이 쓰기엔 너무 빠를 때
+      return end(200, { id: await rpc('s133_board_write', { p_kind: b.kind, p_title: b.title.trim(), p_name: b.name.trim(), p_pw: await hash(b.pw), p_body: b.body.trim(), p_contact: (b.contact || '').trim() }) });
+    }
+    if (!['read', 'remove'].includes(b.do) || !Number.isSafeInteger(b.id) || b.id < 1) return end(400, { error: 'input' });
+    const o = await rpc('s133_board_open', { p_id: b.id });
+    if (!o || !await same(b.pw, o.pw)) return end(403, { error: 'wrong' });
+    if (b.do === 'read') return end(200, o.post);
+    return end(200, { ok: await rpc('s133_board_remove', { p_id: b.id, p_pw: o.pw }) });
+  } catch (e) {
+    if (e.message === 'limit') return end(429, { error: 'limit' });
+    console.error('board', e.status, e.message); end(502, { error: 'server' });
+  }
+};

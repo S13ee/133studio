@@ -1,44 +1,66 @@
-// 문의 게시판: 예시 화면. 저장이나 전송 없이 이 창에서만 동작함
+// 문의 게시판: 목록은 Supabase 에서 바로 읽고(비밀글의 제목·내용은 오지 않음), 쓰기·읽기·지우기는 api/board.js 로
 {
-  const $ = s => document.querySelector(s), ask = $('#ask'), post = $('#post'), no = $('#noAgree'), form = $('#askForm');
-  const today = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return [d.getFullYear(), p(d.getMonth() + 1), p(d.getDate())].join('.'); };
-  const S = (kind, date, title, body, re) => ({ kind, date, title, body, re, name: '예시 작성자', pw: '1234' });
-  const SAMPLE = [
-    S('의뢰', '2026.12.12', '전시 포스터 제작 의뢰', '3월에 여는 전시의 포스터를 부탁드리고 싶습니다. A2 크기이고, 일정과 견적이 궁금합니다.', '문의 감사합니다. 전시 기간과 장소, 필요한 수량을 알려 주시면 일정과 견적을 정리해 드리겠습니다.'),
-    S('문의', '2026.12.18', '작업 기간 문의', '리플렛 작업은 보통 얼마나 걸리나요?', '쪽수와 자료 준비 상태에 따라 달라집니다. 분량을 알려 주시면 예상 일정을 말씀드리겠습니다.'),
-    S('의뢰', '2026.12.23', '전시 공간 디자인 의뢰', '작은 갤러리의 전시 구성을 상담받고 싶습니다.', '공간 도면과 전시 날짜를 알려 주시면 검토 후 답변드리겠습니다.'),
-    S('문의', '2026.12.28', '도록 편집 문의', '도록 편집만 따로 맡길 수 있는지 궁금합니다.'),
-    S('의뢰', '2026.12.30', '행사 현수막 의뢰', '행사 현수막 두 장이 필요합니다. 가능한 날짜를 알려 주세요.')];
-  let posts = [...SAMPLE], cur;
+  const $ = s => document.querySelector(s), SB = globalThis.S133, ask = $('#ask'), post = $('#post'), no = $('#noAgree'), form = $('#askForm'), PAGE = 20;
+  let data = { notices: [], posts: [] }, shown = PAGE, cur = null, pw = '', opened = 0, busy = false;
   const el = (tag, text, cls) => { const x = document.createElement(tag); x.textContent = text; if (cls) x.className = cls; return x; };
   const open = d => { d.showModal(); d.querySelector('.pv').scrollTop = 0; };
-  const draw = () => {
-    $('#bNone').hidden = posts.length > 0; $('#bList').hidden = !posts.length;
-    $('#bList').replaceChildren(...posts.map((p, i) => { const li = el('li', ''), b = el('button', ''); b.setAttribute('aria-haspopup', 'dialog');
-      b.append(el('span', i + 1, 'n'), el('span', p.kind), el('span', '비밀글입니다', 't'), el('span', p.date, 'd'), el('span', p.re ? '답변 완료' : '답변 전', p.re ? 's y' : 's'));
-      b.onclick = () => read(p, i + 1); li.append(b); return li; }).reverse());   // 새 글이 위로
+  const WHY = { limit: '오늘 할 수 있는 횟수를 넘었습니다. 내일 다시 하시거나 메일로 문의해 주세요.', wrong: '비밀번호가 맞지 않습니다.', spam: '등록하지 못했습니다. 잠시 뒤 다시 눌러 주세요. 계속 안 되면 메일로 문의해 주세요.', input: '빈칸이나 너무 긴 칸이 없는지 확인해 주세요.' };
+  const call = async o => {
+    let r, j; try { r = await fetch('/api/board/', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o) }); j = await r.json(); } catch {}
+    if (r?.ok) return j; throw new Error(WHY[j?.error] || '연결하지 못했습니다. 잠시 뒤 다시 해 주세요. 계속 안 되면 메일로 문의해 주세요.');
   };
-  const demo = many => { posts = many ? [...SAMPLE] : []; $('#demoMany').setAttribute('aria-pressed', many); $('#demoNone').setAttribute('aria-pressed', !many); draw(); };
-  $('#demoMany').onclick = () => demo(true); $('#demoNone').onclick = () => demo(false);
+  const run = async (btn, say, f) => {              // 두 번 눌리지 않게, 실패하면 이유를 보여 줌
+    if (busy) return; busy = true; btn.disabled = true; say.textContent = '';
+    try { await f(); } catch (e) { say.textContent = e.message; } finally { busy = false; btn.disabled = false; }
+  };
 
+  /* 목록 */
+  const row = (cells, cls, f) => { const li = el('li', '', cls), b = el('button', ''); b.setAttribute('aria-haspopup', 'dialog'); b.append(...cells); b.onclick = f; li.append(b); return li; };
+  const draw = () => {
+    const { notices, posts } = data, none = !notices.length && !posts.length;
+    $('#bNone').hidden = !none; $('#bNone').textContent = '아직 등록된 글이 없습니다.'; $('#bList').hidden = none; $('#bMore').hidden = posts.length <= shown;
+    $('#bList').replaceChildren(
+      ...notices.map(n => row([el('span', '공지', 'k'), el('span', n.title, 't'), el('span', n.date, 'd')], 'notice', () => notice(n))),
+      ...posts.slice(0, shown).map(p => row([el('span', p.id, 'n'), el('span', p.kind), el('span', '비밀글입니다', 't'), el('span', p.date, 'd'), el('span', p.done ? '답변 완료' : '답변 전', p.done ? 's y' : 's')], '', () => locked(p.id))));
+  };
+  const load = async () => {
+    try {
+      const r = await fetch(SB.url + '/rest/v1/rpc/s133_board', { headers: { apikey: SB.key }, signal: AbortSignal.timeout(8000) }); if (!r.ok) throw 0;
+      data = await r.json(); draw();
+    } catch { if (!data.notices.length && !data.posts.length) { $('#bNone').hidden = false; $('#bNone').textContent = '게시판을 불러오지 못했습니다. 잠시 뒤 다시 열어 주시거나 메일로 문의해 주세요.'; } }
+  };
+  $('#bMore').onclick = () => { shown += PAGE; draw(); };
+  const enter = () => { [ask, post, no].forEach(d => d.close()); if (location.hash === '#board') load(); };
+  addEventListener('hashchange', enter); enter();
   [ask, post, no].forEach(d => d.addEventListener('click', e => { if (e.target.closest('[data-close]') || (e.target === d && d !== ask)) d.close(); }));   // 쓰던 글이 날아가지 않게 글쓰기 창은 바깥을 눌러도 닫지 않음
-  addEventListener('hashchange', () => [ask, post, no].forEach(d => d.close()));
+  post.addEventListener('close', () => { pw = ''; cur = null; $('#postInfo').replaceChildren(); $('#postRe').textContent = ''; });
 
-  $('#askGo').onclick = () => { $('#askWrite').hidden = false; $('#askDone').hidden = true; open(ask); };
+  /* 글쓰기 */
+  $('#askGo').onclick = () => { $('#askWrite').hidden = false; $('#askDone').hidden = true; $('#askErr').textContent = ''; opened ||= Date.now(); open(ask); };
   $('#qNo').onchange = () => { $('#qNo').checked = false; open(no); };
   form.onsubmit = e => {
     e.preventDefault();
-    posts.push({ pw: $('#qPw').value, date: today(), kind: form.kind.value, title: $('#qTitle').value, name: $('#qName').value, body: $('#qBody').value }); draw();
-    form.reset(); $('#askNum').textContent = posts.length + '번'; $('#askWrite').hidden = true; $('#askDone').hidden = false; ask.querySelector('.pv').scrollTop = 0;
+    run($('#askBtn'), $('#askErr'), async () => {
+      const { id } = await call({ do: 'write', kind: form.kind.value, title: $('#qTitle').value, name: $('#qName').value, pw: $('#qPw').value, body: $('#qBody').value, contact: $('#qTel').value, agree: form.agree.value === 'yes', site: $('#qSite').value, took: Date.now() - opened });
+      form.reset(); opened = 0; $('#askNum').textContent = id + '번'; $('#askWrite').hidden = true; $('#askDone').hidden = false; ask.querySelector('.pv').scrollTop = 0; load();
+    });
   };
 
-  const read = (p, n) => { cur = p; $('#postForm').reset(); $('#mErr').textContent = ''; $('#postT').textContent = n + '번 비밀글'; $('#postForm').hidden = false; $('#postView').hidden = true; open(post); $('#mPw').focus(); };
+  /* 읽기 */
+  const show = (title, form, view, note) => { $('#postT').textContent = title; $('#postForm').hidden = !form; $('#postView').hidden = !view; $('#postNote').hidden = !note; };
+  const notice = n => { show(n.title, 0, 0, 1); $('#noteDate').textContent = n.date; $('#noteBody').textContent = n.body; open(post); };
+  const locked = id => { cur = id; $('#postForm').reset(); $('#mErr').textContent = ''; show(id + '번 비밀글', 1, 0, 0); open(post); $('#mPw').focus(); };
   $('#postForm').onsubmit = e => {
-    e.preventDefault(); if (cur.pw !== $('#mPw').value) { $('#mErr').textContent = '비밀번호가 맞지 않습니다.'; return; }
-    $('#postT').textContent = cur.title;
-    $('#postInfo').replaceChildren(...[['종류', cur.kind], ['날짜', cur.date], ['닉네임', cur.name], ['내용', cur.body]].flatMap(([k, v]) => [el('dt', k), el('dd', v)]));
-    $('#postRe').textContent = cur.re || '아직 답변 전입니다. 확인 후 답변드리겠습니다.';
-    $('#postForm').hidden = true; $('#postView').hidden = false; post.querySelector('.pv').scrollTop = 0;
+    e.preventDefault(); const id = cur, tried = $('#mPw').value;
+    run($('#mBtn'), $('#mErr'), async () => {
+      const p = await call({ do: 'read', id, pw: tried }); if (cur !== id) return;
+      pw = tried; show(p.title, 0, 1, 0); $('#delErr').textContent = ''; $('#delBtn').textContent = '글 삭제'; post.querySelector('.pv').scrollTop = 0;
+      $('#postInfo').replaceChildren(...[['종류', p.kind], ['날짜', p.date], ['닉네임', p.name], ['내용', p.body]].flatMap(([k, v]) => [el('dt', k), el('dd', v)]));
+      $('#postRe').textContent = p.reply || '아직 답변 전입니다. 확인 후 답변드리겠습니다.';
+    });
   };
-  draw();
+  $('#delBtn').onclick = () => {                    // 한 번 더 눌러야 지움
+    const b = $('#delBtn'); if (b.textContent === '글 삭제') { b.textContent = '한 번 더 누르면 글과 답변이 삭제됩니다'; return; }
+    run(b, $('#delErr'), async () => { await call({ do: 'remove', id: cur, pw }); post.close(); load(); });
+  };
 }

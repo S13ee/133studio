@@ -68,9 +68,9 @@
     <div class="pane off" id="pane-board">
       <div class="w-head"><h2>Board</h2><button class="btn" id="askGo" aria-haspopup="dialog">글쓰기</button></div>
       <div class="board">
-        <p class="demo">예시 화면입니다. 글을 써도 저장되거나 전송되지 않습니다. 예시 글의 비밀번호는 모두 1234입니다. <button id="demoMany" aria-pressed="true">글이 있을 때</button> <button id="demoNone" aria-pressed="false">글이 없을 때</button></p>
-        <ul id="bList"></ul>
-        <p id="bNone" hidden>아직 등록된 글이 없습니다.</p>
+        <ul id="bList" hidden></ul>
+        <p id="bNone">불러오는 중입니다.</p>
+        <button class="btn line" id="bMore" hidden>더 보기</button>
       </div>
     </div>
   </div>
@@ -93,22 +93,25 @@
   <div class="x"><button id="pvX" aria-label="닫기">✕</button></div>
   <div class="pv" tabindex="-1" autofocus>
     <h2 id="pvT">개인정보 처리방침</h2>
-    <p>133studio는 웹사이트를 개선하기 위해 방문 통계를 냅니다. 회원가입과 광고 추적은 없습니다.</p>
-    <h3>남기는 기록</h3>
+    <p>133studio는 웹사이트를 개선하기 위해 방문 통계를 내고, 게시판으로 문의를 받습니다. 회원가입과 광고 추적은 없습니다.</p>
+    <h3>방문 기록</h3>
     <p>방문한 날짜, IP 주소로 추정한 접속 지역(나라와 시·도), 본 화면, 머문 시간을 남깁니다.</p>
     <h3>IP 주소</h3>
     <p>같은 날 같은 기기를 한 번만 세고 접속 지역을 추정하기 위해, 접속 순간에 IP 주소와 브라우저 정보를 씁니다. 통계에는 IP 주소를 저장하지 않고 알아볼 수 없게 바꾼 값만 남깁니다. 바꾸는 데 쓰는 값은 날마다 새로 만들고, 지난 값은 다음 방문이 기록될 때 지웁니다.</p>
+    <h3>문의 게시판</h3>
+    <p>문의에 답변하기 위해 동의를 받고 닉네임, 비밀번호, 내용, 연락처(선택)를 받습니다. 모든 문의는 비밀글이라 작성자와 133studio만 볼 수 있고, 비밀번호는 알아볼 수 없게 바꿔 저장합니다. 지나친 글쓰기와 비밀번호 시도를 막기 위해 IP 주소를 위와 같이 바꾼 값으로 하루 횟수를 세고, 그 기록은 다음 날 이후 첫 방문이 기록될 때 지웁니다.</p>
     <h3>보관과 삭제</h3>
+    <p>문의는 작성 후 1년 동안 보관합니다. 1년이 지나면 게시판에 보이지 않고, 그 뒤 첫 방문이 기록될 때 데이터베이스에서 자동으로 삭제합니다. 작성자는 비밀번호로 글을 열어 언제든 직접 삭제하실 수 있습니다.</p>
     <p>방문 기록은 약 13개월(400일) 동안 보관합니다. 기간이 지난 기록은 그 뒤 첫 방문이 기록될 때 데이터베이스에서 자동으로 삭제합니다.</p>
     <h3>이용하는 서비스</h3>
-    <p>웹사이트 운영은 Vercel, 방문 기록과 웹사이트 내용의 저장은 Supabase에 맡기고, 글꼴과 3D 화면에 필요한 파일은 jsDelivr에서 불러옵니다. 방문 기록과 웹사이트 내용은 한국(서울)에 있는 Supabase 데이터베이스에 저장합니다. 다만 화면을 불러올 때 이 업체들에 IP 주소 같은 접속 정보가 전달되며, 업체가 접속 기록을 따로 처리할 수 있습니다. 이 접속 정보는 미국 등 국외에서 처리될 수 있습니다.</p>
+    <p>웹사이트 운영은 Vercel, 방문 기록, 문의, 웹사이트 내용의 저장은 Supabase에 맡기고, 글꼴과 3D 화면에 필요한 파일은 jsDelivr에서 불러옵니다. 방문 기록, 문의, 웹사이트 내용은 한국(서울)에 있는 Supabase 데이터베이스에 저장합니다. 다만 화면을 불러올 때 이 업체들에 IP 주소 같은 접속 정보가 전달되며, 업체가 접속 기록을 따로 처리할 수 있습니다. 이 접속 정보는 미국 등 국외에서 처리될 수 있습니다.</p>
     <h3>쿠키</h3>
-    <p>방문 통계에는 쿠키를 쓰지 않습니다. 다만 Supabase에서 내용을 불러올 때 자동 접속을 막기 위한 쿠키가 잠시 생길 수 있습니다. 쿠키는 브라우저 설정에서 막거나 지울 수 있습니다.</p>
+    <p>방문 통계와 게시판에는 쿠키를 쓰지 않습니다. 다만 Supabase에서 내용을 불러올 때 자동 접속을 막기 위한 쿠키가 잠시 생길 수 있습니다. 쿠키는 브라우저 설정에서 막거나 지울 수 있습니다.</p>
     <h3>방문 기록 거부</h3>
     <p>아래를 선택하면 이 브라우저의 방문은 더 이상 기록하지 않습니다. 선택한 내용은 이 브라우저에만 저장됩니다.</p>
     <label><input type="checkbox" id="pvOff">방문 기록 남기지 않기</label>
     <h3>문의와 요청</h3>
-    <p>통계 기록만으로는 누구의 방문인지 알 수 없어, 특정인의 기록을 찾아 지우기는 어렵습니다. 궁금한 점이나 요청은 <span id="pvMail">Contact의 메일</span>로 알려 주세요. 담당: 133studio 대표</p>
+    <p>방문 기록만으로는 누구의 방문인지 알 수 없어, 특정인의 기록을 찾아 지우기는 어렵습니다. 궁금한 점이나 요청은 <span id="pvMail">Contact의 메일</span>로 알려 주세요. 담당: 133studio 대표</p>
     <p class="day">시행일: 2026년 12월 31일</p>
   </div>
 </dialog>
@@ -118,7 +121,6 @@
     <div id="askWrite">
       <h2 id="askT">글쓰기</h2>
       <p>모든 글은 비밀글로 등록됩니다. 제목과 내용은 작성자와 133studio만 볼 수 있습니다.</p>
-      <p class="demo">예시 화면입니다. 등록해도 저장되거나 전송되지 않습니다. 평소 쓰는 비밀번호는 넣지 마세요.</p>
       <form id="askForm" autocomplete="off">
         <fieldset aria-label="종류"><label><input type="radio" name="kind" value="의뢰" checked>의뢰</label><label><input type="radio" name="kind" value="문의">문의</label></fieldset>
         <div class="f"><label for="qTitle">제목</label><input id="qTitle" required maxlength="80"></div>
@@ -129,9 +131,11 @@
         <textarea id="qBody" required rows="6" maxlength="3000" aria-label="내용" placeholder="내용을 적어 주세요. 작업 범위, 일정, 예산을 함께 적어 주시면 답변이 빨라집니다."></textarea>
         <div class="f"><label for="qTel">연락처</label><input id="qTel" maxlength="80" placeholder="선택, 메일이나 전화번호"></div>
         <h3>개인정보 수집·이용 동의</h3>
-        <dl><dt>목적</dt><dd>문의 확인과 답변</dd><dt>항목</dt><dd>닉네임, 비밀번호, 연락처(선택), 내용에 직접 적으신 정보</dd><dt>보관 기간</dt><dd>작성 후 1년, 이후 자동 삭제</dd><dt>거부할 권리</dt><dd>동의하지 않으실 수 있습니다. 이 경우 글을 남기실 수 없고, 메일로 문의하실 수 있습니다.</dd></dl>
+        <dl><dt>목적</dt><dd>문의 확인과 답변</dd><dt>항목</dt><dd>닉네임, 비밀번호, 연락처(선택), 내용에 직접 적으신 정보</dd><dt>보관 기간</dt><dd>작성 후 1년. 그 전에도 직접 삭제하실 수 있습니다.</dd><dt>거부할 권리</dt><dd>동의하지 않으실 수 있습니다. 이 경우 글을 남기실 수 없고, 메일로 문의하실 수 있습니다.</dd></dl>
         <fieldset aria-label="개인정보 수집·이용 동의"><label><input type="radio" name="agree" value="yes" required>동의합니다</label><label><input type="radio" name="agree" value="no" id="qNo">동의하지 않습니다</label></fieldset>
-        <div class="acts"><button class="btn">등록하기</button></div>
+        <label class="hp" aria-hidden="true">이 칸은 비워 두세요<input id="qSite" tabindex="-1" autocomplete="off"></label>
+        <p class="err" id="askErr" role="alert"></p>
+        <div class="acts"><button class="btn" id="askBtn">등록하기</button></div>
       </form>
     </div>
     <div id="askDone" role="status" hidden>
@@ -149,12 +153,18 @@
       <p>글을 쓸 때 정한 비밀번호를 넣어 주세요.</p>
       <div class="f"><label for="mPw">비밀번호</label><input id="mPw" type="password" autocomplete="off" required></div>
       <p class="err" id="mErr" role="alert"></p>
-      <div class="acts"><button class="btn">확인하기</button></div>
+      <div class="acts"><button class="btn" id="mBtn">확인하기</button></div>
     </form>
     <div id="postView" hidden>
       <dl id="postInfo"></dl>
       <h3>133studio 답변</h3>
-      <p id="postRe"></p>
+      <p id="postRe" class="txt"></p>
+      <p class="err" id="delErr" role="alert"></p>
+      <div class="acts"><button class="btn line" id="delBtn">글 삭제</button></div>
+    </div>
+    <div id="postNote" hidden>
+      <p id="noteDate"></p>
+      <p id="noteBody" class="txt"></p>
     </div>
   </div>
 </dialog>
