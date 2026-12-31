@@ -622,4 +622,4 @@ const optedOut = () => { try { return localStorage.getItem('s133-no-visit') === 
   const rows = C.info || [['Email', C.email], ['의뢰 안내', C.note]];
   const link = v => /^\S+@\S+\.\S+$/.test(v) ? `<a href="mailto:${esc(v)}">${esc(v)}</a>` : /^https?:\/\/\S+$/.test(v) ? `<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v)}</a>` : esc(v);
   $('#cInfo').innerHTML = rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${link(v)}</dd>`).join('');
-  const mail = rows.map(r => r[1]).find(v => /^\S+@\S+\.\S+$/.test(v)); if (mail) $('#pvMail').innerHTML = link(mail); }
+  const mail = rows.map(r => r[1]).find(v => /^\S+@\S+\.\S+$/.test(v)); if (mail) $('#pvMail').innerHTML = $('#naMail').innerHTML = link(mail); }
