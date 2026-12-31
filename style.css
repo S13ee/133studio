@@ -72,7 +72,7 @@ body.nogl :is(#type,#replay,#enter){display:none}
 .main{position:relative;display:flex;flex-direction:column;overflow:hidden}
 .pane{position:absolute;inset:0;display:flex;flex-direction:column;transition:opacity .45s}
 .pane.off{opacity:0;pointer-events:none}
-.w-head h2,.contact h2{font-size:clamp(36px,4.4vw,64px);font-weight:400;letter-spacing:-.045em;line-height:1}
+.w-head h2,.contact h2{font-size:clamp(26px,2.4vw,36px);font-weight:400;letter-spacing:-.045em;line-height:1}
 
 /* 메뉴 */
 .side{display:flex;flex-direction:column;gap:22px;padding:24px 14px 20px;border-right:1px solid var(--ink)}
@@ -87,6 +87,7 @@ body.nogl :is(#type,#replay,#enter){display:none}
 .side nav .sub.idle button.on{font-weight:500;text-decoration:none}
 .side-foot{margin-top:auto;padding-left:8px;font-size:12px;line-height:1.55}
 .side-foot a{color:inherit;text-decoration:none}
+.side-foot button{all:unset;cursor:var(--hand)}
 .side-foot b{display:block;font-size:11.5px;font-weight:500;letter-spacing:-.02em;white-space:nowrap}
 
 /* 작업 목록 */
@@ -125,7 +126,22 @@ body.nogl :is(#type,#replay,#enter){display:none}
 .contact dt,.contact dd{padding:16px 0;border-bottom:1px solid rgba(20,20,20,.5);font-size:15px}
 .contact dt{padding-top:19px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
 .contact a{color:inherit;text-underline-offset:4px}
-.contact .priv{grid-column:1/-1;justify-self:start;margin-top:14px;padding:8px 0;font-size:13px}
+.contact .priv{all:unset;cursor:var(--hand);grid-column:1/-1;justify-self:start;margin-top:14px;padding:8px 0;font-size:13px;text-decoration:underline;text-underline-offset:4px}
+:is(.contact .priv,.side-foot button,#pvX):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+/* 개인정보 처리방침 팝업 */
+#privacy{margin:auto;padding:0;width:min(620px,calc(100vw - 32px));max-height:min(760px,calc(100dvh - 48px));border:1px solid var(--ink);background:var(--sand);color:var(--ink);cursor:var(--arrow);overflow:hidden;word-break:keep-all}
+#privacy[open]{display:flex;flex-direction:column}
+#privacy::backdrop{background:rgba(20,20,20,.35)}
+#privacy .x{position:absolute;top:0;right:0}
+.pv{min-height:0;overflow-y:auto;overscroll-behavior:contain;outline:0;margin-top:56px;padding:0 clamp(18px,5vw,36px) 32px;font-size:14px;line-height:1.7}
+.pv h2{font-size:clamp(24px,3.4vw,32px);font-weight:400;letter-spacing:-.04em;line-height:1.2;margin:0 0 14px}
+.pv h3{margin:20px 0 0;padding-top:12px;border-top:1px solid var(--ink);font-size:14px;font-weight:600}
+.pv p{margin:4px 0 0}
+.pv a{color:inherit;text-underline-offset:4px;overflow-wrap:anywhere}
+.pv label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:var(--hand)}
+.pv input{width:18px;height:18px;margin:0;accent-color:var(--ink);cursor:var(--hand)}
+.pv .day{margin-top:24px}
 
 /* ===== 작업 상세 ===== */
 #detail{position:fixed;inset:0;z-index:40;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .4s}

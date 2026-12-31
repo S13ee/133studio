@@ -592,10 +592,20 @@ async function applyRoute() {
 }
 addEventListener('hashchange', route); if (location.hash.length > 1) route();
 
+/* ---------- 개인정보 처리방침 팝업 ---------- */
+const optedOut = () => { try { return localStorage.getItem('s133-no-visit') === '1'; } catch { return false; } };
+{ const d = $('#privacy'), off = $('#pvOff');
+  document.querySelectorAll('[data-privacy]').forEach(b => b.addEventListener('click', () => { off.checked = optedOut(); d.showModal(); d.querySelector('.pv').scrollTop = 0; }));
+  $('#pvX').addEventListener('click', () => d.close());
+  d.addEventListener('click', e => { if (e.target === d) d.close(); });   // 바깥을 누르면 닫기
+  addEventListener('hashchange', () => d.close());
+  off.addEventListener('change', () => { try { off.checked ? localStorage.setItem('s133-no-visit', '1') : localStorage.removeItem('s133-no-visit'); } catch { } off.checked = optedOut(); });
+}
+
 /* ---------- 방문 기록: 공개 주소에서만, 관리자로 로그인한 적이 있는 기기는 빼고 ---------- */
 { const admin = (() => { try { return localStorage.getItem('s133-admin'); } catch { return null; } })();
   if (SB?.key && !admin && !navigator.webdriver && /^(www\.)?133studio\.co\.kr$/.test(location.hostname)) {
-    const send = o => navigator.sendBeacon?.('/api/visit/', JSON.stringify(o));
+    const send = o => optedOut() || navigator.sendBeacon?.('/api/visit/', JSON.stringify(o));
     const name = () => { const h = location.hash.slice(1); return ['work', 'website', 'about', 'contact'].includes(h) || WORKS.some(w => 'work-' + w.img === h) ? h : 'home'; };
     let page = name(), t = document.hidden ? 0 : Date.now();
     const flush = () => { if (!t) return; const s = Math.min(300, Math.round((Date.now() - t) / 1000)); t = 0; if (s) send({ p: page, s }); };   // 켜 두고 자리를 비운 시간은 5분까지만
@@ -611,4 +621,5 @@ addEventListener('hashchange', route); if (location.hash.length > 1) route();
   $('#aInfo').innerHTML = A.info.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
   const rows = C.info || [['Email', C.email], ['의뢰 안내', C.note]];
   const link = v => /^\S+@\S+\.\S+$/.test(v) ? `<a href="mailto:${esc(v)}">${esc(v)}</a>` : /^https?:\/\/\S+$/.test(v) ? `<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v)}</a>` : esc(v);
-  $('#cInfo').innerHTML = rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${link(v)}</dd>`).join(''); }
+  $('#cInfo').innerHTML = rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${link(v)}</dd>`).join('');
+  const mail = rows.map(r => r[1]).find(v => /^\S+@\S+\.\S+$/.test(v)); if (mail) $('#pvMail').innerHTML = link(mail); }
