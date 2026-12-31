@@ -1,6 +1,6 @@
 // 저장된 방문 기록을 통계 화면이 쓰는 모양으로
 const KR = { 11: '서울', 26: '부산', 27: '대구', 28: '인천', 29: '광주', 30: '대전', 31: '울산', 41: '경기', 42: '강원', 51: '강원', 43: '충북', 44: '충남', 45: '전북', 52: '전북', 46: '전남', 47: '경북', 48: '경남', 49: '제주', 50: '세종' };
-const PAGE = { home: '첫 화면', work: 'Work 목록', website: 'Website 목록', about: 'About', contact: 'Contact' };
+const PAGE = { home: '첫 화면', work: 'Work 목록', website: 'Website 목록', about: 'About', contact: 'Contact', inquiry: 'Inquiry' };
 const land = c => { try { return new Intl.DisplayNames('ko', { type: 'region' }).of(c) || c; } catch { return c; } };
 const pad = n => String(n).padStart(2, '0'), key = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 

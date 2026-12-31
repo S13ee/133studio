@@ -87,7 +87,7 @@ language plpgsql security definer set search_path = '' as $$
 declare today date := (now() at time zone 'Asia/Seoul')::date; salt text; who text; n int;
 begin
   if p_key is distinct from (select value from public.s133_secret where name = 'stats_key') then raise exception 'bad_key' using errcode = '42501'; end if;
-  if p_page is null or p_page !~ '^(home|work|website|about|contact|work-[a-z0-9]{1,40})$' then return; end if;
+  if p_page is null or p_page !~ '^(home|work|website|about|contact|inquiry|work-[a-z0-9]{1,40})$' then return; end if;
 
   -- 하루가 지나면 무작위 값을 바꿔, 지난 기록을 누구의 기기인지 되짚을 수 없게 함. 13개월 지난 기록은 지움
   insert into public.s133_secret (name, value) values ('salt-' || today, gen_random_uuid()::text) on conflict (name) do nothing;
