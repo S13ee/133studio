@@ -1,7 +1,15 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-const CONTENT = await fetch('content.json').then(r => r.json());   // 글과 작품 목록은 모두 content.json 에
+// 글과 작품 목록: 관리자에서 저장한 내용(Supabase). 못 받아 오면(멈춤, 2.5초 넘음, 저장 전) 기본값 content.json
+const SB = globalThis.S133;
+const CONTENT = await (async () => {
+  if (SB?.key) try {
+    const r = await fetch(SB.url + '/rest/v1/s133_content?key=eq.public&select=data', { headers: { apikey: SB.key }, signal: AbortSignal.timeout(2500) }), rows = r.ok ? await r.json() : [];
+    if (rows[0]?.data?.design) return rows[0].data;
+  } catch {}
+  return fetch('content.json').then(r => r.json());
+})();
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 await Promise.race([document.fonts.load('600 100px Pretendard'), new Promise(r => setTimeout(r, 3500))]).catch(() => {});
 
@@ -464,19 +472,20 @@ requestAnimationFrame(function loop(now) { if (view === 'home') frame(now); else
 
 /* ---------- 작업물 ---------- */
 // 내용은 content.json 에서. 선택 항목: text [['Background', '…'], …], credit '협업·촬영 등', more [['이름', '4/5', '' 또는 'w'(넓게), 'works/파일명.jpg'], …]
-const toWork = (r, base, label) => ({ year: '2026', text: [], credit: '', ...base, ...r,
-  imgs: [[label, String(r.ar || base.ar), 'w', `works/${r.img}.jpg`], ...(r.more || [])] });
+const toWork = (r, base, label) => ({ year: '2026', text: [], credit: '',
+  thumb: `works/${r.img}_t.jpg`, ...base, ...r,
+  imgs: [[label, String(r.ar || base.ar), 'w', r.src || `works/${r.img}.jpg`], ...(r.more || [])] });
 const DESIGN = CONTENT.design.map(r => toWork(r, { cat: 'design', category: 'Poster' }, 'Main Visual'));
 const WEB = CONTENT.web.map(r => toWork(r, { cat: 'web', category: 'Website', ar: 1.6, scope: '기획, UI 디자인, 개발, 배포' }, 'Main Screen'));
 const WORKS = [...DESIGN, ...WEB];
 let curCat = 'design';
 const listOf = cat => WORKS.map((w, i) => i).filter(i => WORKS[i].cat === cat);
 const ph = (w, k, hero) => { const [label, ar, wide, src] = w.imgs[k];
-  return `<div class="ph${hero ? ' hero' : ''}${wide ? ' w' : ''}${w.dark ? ' dark' : ''}" style="--bg:${w.bg};aspect-ratio:${ar}" data-k="${k}"><img src="${src}" alt="${esc(w.title)} — ${label}" loading="lazy"></div>`; };
+  return `<div class="ph${hero ? ' hero' : ''}${wide ? ' w' : ''}${w.dark ? ' dark' : ''}" style="--bg:${w.bg};aspect-ratio:${ar}" data-k="${k}"><img src="${src}" alt="${esc(w.title)} — ${esc(label)}" loading="lazy"></div>`; };
 function renderCards() {
   const ids = listOf(curCat);
   track.innerHTML = ids.map(i => { const w = WORKS[i];
-    return `<article class="card${w.ar > 1 ? ' wide' : ''}" data-i="${i}" style="--ar:${w.ar}"><div class="thumb" style="background:${w.bg}"><img src="works/${w.img}_t.jpg" alt="${esc(w.title)}" loading="lazy"></div><h3>${esc(w.title)}</h3><p>${w.year} · ${esc(w.category)}${w.fictional ? ' · 가상 프로젝트' : ''}</p></article>`; }).join('');
+    return `<article class="card${w.ar > 1 ? ' wide' : ''}" data-i="${i}" style="--ar:${w.ar}"><div class="thumb" style="background:${w.bg}"><img src="${esc(w.thumb)}" alt="${esc(w.title)}" loading="lazy"></div><h3>${esc(w.title)}</h3><p>${w.year} · ${esc(w.category)}${w.fictional ? ' · 가상 프로젝트' : ''}</p></article>`; }).join('');
   barfill.style.width = (100 / Math.max(1, ids.length)) + '%';
   goal = cur = 0; track.scrollLeft = 0; stepWorks();
 }
@@ -495,13 +504,13 @@ let curWork = -1;
 function openWork(i) {
   const w = WORKS[i]; curWork = i;
   const ids = listOf(w.cat), p = ids.indexOf(i), pi = ids[(p + ids.length - 1) % ids.length], ni = ids[(p + 1) % ids.length];
-  const site = w.url ? `<dt>Site</dt><dd><a href="${w.url}" target="_blank" rel="noopener">Visit ↗</a></dd>` : '';
+  const site = w.url ? `<dt>Site</dt><dd><a href="${esc(w.url)}" target="_blank" rel="noopener">Visit ↗</a></dd>` : '';
   dIn.innerHTML = `
     ${ph(w, 0, true)}
     <div class="d-head"><h2>${esc(w.title)}</h2><p>${esc(w.summary)}</p></div>
     <div class="d-body${w.imgs.length > 1 ? '' : ' solo'}">
       <div class="d-info">
-        <dl><dt>Year</dt><dd>${w.year}</dd><dt>Client</dt><dd>${esc(w.client)}</dd><dt>Category</dt><dd>${esc(w.category)}</dd><dt>Scope</dt><dd>${esc(w.scope)}</dd>${site}</dl>
+        <dl><dt>Year</dt><dd>${w.year}</dd>${w.client ? `<dt>Client</dt><dd>${esc(w.client)}</dd>` : ''}<dt>Category</dt><dd>${esc(w.category)}</dd>${w.scope ? `<dt>Scope</dt><dd>${esc(w.scope)}</dd>` : ''}${site}</dl>
         ${w.text.length ? `<div class="txt">${w.text.map(([h, p]) => `<p><b>${h}</b>${p}</p>`).join('')}</div>` : ''}
         ${w.credit ? `<p class="cred">${w.credit}</p>` : ''}
       </div>
@@ -583,8 +592,34 @@ async function applyRoute() {
 }
 addEventListener('hashchange', route); if (location.hash.length > 1) route();
 
+/* ---------- 개인정보 처리방침 팝업 ---------- */
+const optedOut = () => { try { return localStorage.getItem('s133-no-visit') === '1'; } catch { return false; } };
+{ const d = $('#privacy'), off = $('#pvOff');
+  document.querySelectorAll('[data-privacy]').forEach(b => b.addEventListener('click', () => { off.checked = optedOut(); d.showModal(); d.querySelector('.pv').scrollTop = 0; }));
+  $('#pvX').addEventListener('click', () => d.close());
+  d.addEventListener('click', e => { if (e.target === d) d.close(); });   // 바깥을 누르면 닫기
+  addEventListener('hashchange', () => d.close());
+  off.addEventListener('change', () => { try { off.checked ? localStorage.setItem('s133-no-visit', '1') : localStorage.removeItem('s133-no-visit'); } catch { } off.checked = optedOut(); });
+}
+
+/* ---------- 방문 기록: 공개 주소에서만, 관리자로 로그인한 적이 있는 기기는 빼고 ---------- */
+{ const admin = (() => { try { return localStorage.getItem('s133-admin'); } catch { return null; } })();
+  if (SB?.key && !admin && !navigator.webdriver && /^(www\.)?133studio\.co\.kr$/.test(location.hostname)) {
+    const send = o => optedOut() || navigator.sendBeacon?.('/api/visit/', JSON.stringify(o));
+    const name = () => { const h = location.hash.slice(1); return ['work', 'website', 'about', 'contact'].includes(h) || WORKS.some(w => 'work-' + w.img === h) ? h : 'home'; };
+    let page = name(), t = document.hidden ? 0 : Date.now();
+    const flush = () => { if (!t) return; const s = Math.min(300, Math.round((Date.now() - t) / 1000)); t = 0; if (s) send({ p: page, s }); };   // 켜 두고 자리를 비운 시간은 5분까지만
+    send({ p: page, v: 1 });
+    addEventListener('hashchange', () => { const n = name(); if (n === page) return; flush(); page = n; t = Date.now(); send({ p: page, v: 1 }); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); else t = Date.now(); });
+    addEventListener('pagehide', flush);
+  } }
+
 /* ---------- 소개·연락처 내용 채우기 ---------- */
 { const A = CONTENT.about, C = CONTENT.contact;
   $('#aText').innerHTML = A.text.map(t => `<p>${esc(t.body)}</p>`).join('');
   $('#aInfo').innerHTML = A.info.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
-  $('#cInfo').innerHTML = `<dt>Email</dt><dd><a href="mailto:${esc(C.email)}">${esc(C.email)}</a></dd><dt>의뢰 안내</dt><dd>${esc(C.note)}</dd>`; }
+  const rows = C.info || [['Email', C.email], ['의뢰 안내', C.note]];
+  const link = v => /^\S+@\S+\.\S+$/.test(v) ? `<a href="mailto:${esc(v)}">${esc(v)}</a>` : /^https?:\/\/\S+$/.test(v) ? `<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v)}</a>` : esc(v);
+  $('#cInfo').innerHTML = rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${link(v)}</dd>`).join('');
+  const mail = rows.map(r => r[1]).find(v => /^\S+@\S+\.\S+$/.test(v)); if (mail) $('#pvMail').innerHTML = link(mail); }

@@ -43,7 +43,7 @@
       </div>
       <button data-pane="contact">Contact</button>
     </nav>
-    <div class="side-foot"><b>Graphic &amp; Exhibition Design</b>전시·공간 · 그래픽 · 편집 디자인<br>© 2026 133studio</div>
+    <div class="side-foot"><b>Graphic &amp; Exhibition Design</b>전시·공간 · 그래픽 · 편집 디자인<br><button data-privacy aria-haspopup="dialog">개인정보 처리방침</button><br><a href="/admin/" id="toAdmin" rel="nofollow">© 2026 133studio</a></div>
   </aside>
   <div class="main">
     <div class="pane" id="pane-work">
@@ -61,6 +61,7 @@
       <div class="contact">
         <h2>Contact</h2>
         <dl id="cInfo"></dl>
+        <button class="priv" data-privacy aria-haspopup="dialog">개인정보 처리방침</button>
       </div>
     </div>
   </div>
@@ -79,10 +80,34 @@
   <button class="lp" id="lbP" aria-label="이전 이미지">←</button>
   <button class="ln" id="lbN" aria-label="다음 이미지">→</button>
 </div>
+<dialog id="privacy" aria-labelledby="pvT">
+  <div class="x"><button id="pvX" aria-label="닫기">✕</button></div>
+  <div class="pv" tabindex="-1" autofocus>
+    <h2 id="pvT">개인정보 처리방침</h2>
+    <p>133studio는 웹사이트를 개선하기 위해 방문 통계를 냅니다. 회원가입과 광고 추적은 없습니다.</p>
+    <h3>남기는 기록</h3>
+    <p>방문한 날짜, IP 주소로 추정한 접속 지역(나라와 시·도), 본 화면, 머문 시간을 남깁니다.</p>
+    <h3>IP 주소</h3>
+    <p>같은 날 같은 기기를 한 번만 세고 접속 지역을 추정하기 위해, 접속 순간에 IP 주소와 브라우저 정보를 씁니다. 통계에는 IP 주소를 저장하지 않고 알아볼 수 없게 바꾼 값만 남깁니다. 바꾸는 데 쓰는 값은 날마다 새로 만들고, 지난 값은 다음 방문이 기록될 때 지웁니다.</p>
+    <h3>보관과 삭제</h3>
+    <p>방문 기록은 약 13개월(400일) 동안 보관합니다. 기간이 지난 기록은 그 뒤 첫 방문이 기록될 때 데이터베이스에서 자동으로 삭제합니다.</p>
+    <h3>이용하는 서비스</h3>
+    <p>웹사이트 운영은 Vercel, 방문 기록과 웹사이트 내용의 저장은 Supabase에 맡기고, 글꼴과 3D 화면에 필요한 파일은 jsDelivr에서 불러옵니다. 화면을 불러올 때 이 업체들에 IP 주소 같은 접속 정보가 전달되며, 업체가 접속 기록을 따로 처리할 수 있습니다. 이 과정에서 정보가 미국 등 국외에서 처리될 수 있습니다.</p>
+    <h3>쿠키</h3>
+    <p>방문 통계에는 쿠키를 쓰지 않습니다. 다만 Supabase에서 내용을 불러올 때 자동 접속을 막기 위한 쿠키가 잠시 생길 수 있습니다. 쿠키는 브라우저 설정에서 막거나 지울 수 있습니다.</p>
+    <h3>방문 기록 거부</h3>
+    <p>아래를 선택하면 이 브라우저의 방문은 더 이상 기록하지 않습니다. 선택한 내용은 이 브라우저에만 저장됩니다.</p>
+    <label><input type="checkbox" id="pvOff">방문 기록 남기지 않기</label>
+    <h3>문의와 요청</h3>
+    <p>통계 기록만으로는 누구의 방문인지 알 수 없어, 특정인의 기록을 찾아 지우기는 어렵습니다. 궁금한 점이나 요청은 <span id="pvMail">Contact의 메일</span>로 알려 주세요. 담당: 133studio 대표</p>
+    <p class="day">시행일: 2026년 12월 31일</p>
+  </div>
+</dialog>
 <div id="haze"></div>
 <div id="veil"><div class="ld"><b>133 STUDIO</b><i></i></div></div>
 <script>setTimeout(()=>{const v=document.getElementById("veil");if(v&&!v.classList.contains("off"))v.classList.add("slow")},12000)</script>
 
+<script src="config.js"></script>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
 </script>
