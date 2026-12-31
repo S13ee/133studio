@@ -161,15 +161,20 @@ grant execute on function public.s133_board() to anon, authenticated;
 grant execute on function public.s133_track(text, text, text, text, text, boolean, int), public.s133_board_write(text, text, text, text, text, text, text, text),
   public.s133_board_open(text, text, bigint), public.s133_board_remove(text, text, bigint, text) to anon;
 
--- 5. 처음 공지 3개: 처음 실행할 때만 넣음 (관리자 화면에서 고치거나 지울 수 있음) ---
+-- 5. 처음 공지 2개: 처음 실행할 때만 넣음 (관리자 화면에서 고치거나 지울 수 있음) ---
 
-do $$ begin
-  insert into public.s133_secret (name, value) values ('board_notices', 'done') on conflict (name) do nothing;
+do $$
+declare how text := E'오른쪽 위의 ''글쓰기''를 눌러 의뢰나 문의를 남겨 주세요. 작업 범위, 일정, 예산을 함께 적어 주시면 답변드리는 데 도움이 됩니다. 파일은 첨부할 수 없으니, 보내실 자료가 있으면 Contact의 메일로 보내 주세요.\n\n답변은 목록에서 글을 누르고, 글을 쓸 때 정한 비밀번호를 넣으시면 보실 수 있습니다. 답변이 달린 글은 목록에 ''답변 완료''로 표시됩니다.\n\n등록할 때 나오는 글 번호를 기억해 두시면 찾기 쉽습니다. 비밀번호는 133studio도 알 수 없어 찾아 드릴 수 없습니다. 잊으셨다면 글을 새로 남기시거나 메일로 문의해 주세요.';
+begin
+  insert into public.s133_secret (name, value) values ('board_notices', '2') on conflict (name) do nothing;
   if found then
     insert into public.s133_notices (title, body) values
     ('개인정보와 보관 기간', E'문의하신 내용은 답변을 드리는 데에만 씁니다. 모든 문의는 비밀글이며, 작성자와 133studio만 볼 수 있습니다.\n\n글은 작성 후 1년이 지나면 삭제합니다. 그 전에 지우고 싶으시면 글을 열어 ''글 삭제''를 눌러 주세요.\n\n자세한 내용은 Contact 아래의 개인정보 처리방침에서 보실 수 있습니다.'),
-    ('답변 확인하는 방법', E'목록에서 글을 누르고, 글을 쓸 때 정한 비밀번호를 넣으시면 답변을 보실 수 있습니다. 답변이 달린 글은 목록에 ''답변 완료''로 표시됩니다.\n\n등록할 때 나오는 글 번호를 기억해 두시면 찾기 쉽습니다. 비밀번호는 133studio도 알 수 없어 찾아 드릴 수 없습니다. 잊으셨다면 글을 새로 남기시거나 메일로 문의해 주세요.'),
-    ('문의 남기는 방법', E'오른쪽 위의 ''글쓰기''를 눌러 의뢰나 문의를 남겨 주세요. 작업 범위, 일정, 예산을 함께 적어 주시면 답변드리는 데 도움이 됩니다.\n\n파일은 첨부할 수 없습니다. 보내실 자료가 있으면 Contact의 메일로 보내 주세요.');
+    ('문의와 답변 확인 방법', how);
+  elsif (select value from public.s133_secret where name = 'board_notices') = 'done' then   -- 공지가 3개이던 첫 설정문을 실행한 경우: 두 공지를 하나로
+    delete from public.s133_notices where title = '답변 확인하는 방법' and body like '목록에서 글을 누르고, 글을 쓸 때 정한 비밀번호를%';
+    update public.s133_notices set title = '문의와 답변 확인 방법', body = how where title = '문의 남기는 방법' and body like '오른쪽 위의 ''글쓰기''를 눌러 의뢰나 문의를%';
+    update public.s133_secret set value = '2' where name = 'board_notices';
   end if;
 end $$;
 
