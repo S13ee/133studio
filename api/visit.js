@@ -5,12 +5,12 @@ const SB = require('../config.js');
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|kakaotalk-scrap|yeti|headless|lighthouse|monitor|curl|python|axios/i;
 
 module.exports = async (req, res) => {
-  const end = code => { res.statusCode = code; res.end(); }, H = req.headers, STATS_KEY = process.env.STATS_KEY;
+  const end = code => { res.statusCode = code; res.end(); }, H = req.headers, STATS_KEY = (process.env.STATS_KEY || '').match(/[0-9a-f]{64}/)?.[0];
   if (req.method !== 'POST') return end(405);
   if (!/^https:\/\/(www\.)?133studio\.co\.kr$/.test(H.origin || '') || BOT.test(H['user-agent'] || 'bot')) return end(204);
   if (!STATS_KEY || !SB.key) return end(503);                        // 설정이 빠졌을 때
   let b; try { b = typeof req.body === 'string' ? JSON.parse(req.body) : req.body; } catch { return end(400); }
-  if (!b || !/^[a-z0-9-]{1,45}$/.test(b.p)) return end(400);
+  if (!b || typeof b.p !== 'string' || !/^[a-z0-9-]{1,45}$/.test(b.p)) return end(400);
   const ip = H['x-real-ip'] || String(H['x-forwarded-for'] || '').split(',')[0];
   const p_visitor = createHmac('sha256', STATS_KEY).update(ip + '|' + H['user-agent']).digest('hex');
   try {

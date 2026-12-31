@@ -567,12 +567,12 @@ let lbX0 = null;
 lb.addEventListener('touchstart', e => { lbX0 = e.touches[0].clientX; }, { passive: true });
 lb.addEventListener('touchend', e => { if (lbX0 === null) return; const dx = e.changedTouches[0].clientX - lbX0; lbX0 = null; if (Math.abs(dx) > 40) { lbK += dx < 0 ? 1 : -1; drawLb(); } });
 
-/* ---------- 주소: #work #website #about #contact #work-w3 (뒤로 가기로 이전 화면) ---------- */
+/* ---------- 주소: #work #website #about #contact #board #work-w3 (뒤로 가기로 이전 화면) ---------- */
 function go(name) { if (location.hash.slice(1) === name) route(); else location.hash = name; }
 function leaveWork() { go(curCat === 'web' ? 'website' : 'work'); }
 let chain = Promise.resolve();
 function route() { chain = chain.then(applyRoute).catch(e => console.error(e)); }
-const PANES = ['about', 'contact'];
+const PANES = ['about', 'contact', 'board'];
 async function stillRoom() {                       // 안쪽 화면 주소로 바로 들어와 전시장이 덜 그려졌을 때, 다 그려진 장면을 배경으로 둠
   if (NOGL || enterReady) return;
   await Promise.race([venusReady, wait(2500)]);
@@ -606,7 +606,7 @@ const optedOut = () => { try { return localStorage.getItem('s133-no-visit') === 
 { const admin = (() => { try { return localStorage.getItem('s133-admin'); } catch { return null; } })();
   if (SB?.key && !admin && !navigator.webdriver && /^(www\.)?133studio\.co\.kr$/.test(location.hostname)) {
     const send = o => optedOut() || navigator.sendBeacon?.('/api/visit/', JSON.stringify(o));
-    const name = () => { const h = location.hash.slice(1); return ['work', 'website', 'about', 'contact'].includes(h) || WORKS.some(w => 'work-' + w.img === h) ? h : 'home'; };
+    const name = () => { const h = location.hash.slice(1); return ['work', 'website', 'about', 'contact', 'board'].includes(h) || WORKS.some(w => 'work-' + w.img === h) ? h : 'home'; };
     let page = name(), t = document.hidden ? 0 : Date.now();
     const flush = () => { if (!t) return; const s = Math.min(300, Math.round((Date.now() - t) / 1000)); t = 0; if (s) send({ p: page, s }); };   // 켜 두고 자리를 비운 시간은 5분까지만
     send({ p: page, v: 1 });
@@ -622,4 +622,4 @@ const optedOut = () => { try { return localStorage.getItem('s133-no-visit') === 
   const rows = C.info || [['Email', C.email], ['의뢰 안내', C.note]];
   const link = v => /^\S+@\S+\.\S+$/.test(v) ? `<a href="mailto:${esc(v)}">${esc(v)}</a>` : /^https?:\/\/\S+$/.test(v) ? `<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v)}</a>` : esc(v);
   $('#cInfo').innerHTML = rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${link(v)}</dd>`).join('');
-  const mail = rows.map(r => r[1]).find(v => /^\S+@\S+\.\S+$/.test(v)); if (mail) $('#pvMail').innerHTML = link(mail); }
+  const mail = rows.map(r => r[1]).find(v => /^\S+@\S+\.\S+$/.test(v)); if (mail) $('#pvMail').innerHTML = $('#naMail').innerHTML = link(mail); }

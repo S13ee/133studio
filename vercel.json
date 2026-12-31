@@ -1,5 +1,6 @@
 {
   "trailingSlash": true,
+  "regions": ["icn1"],
   "headers": [
     {
       "source": "/admin/(.*)",

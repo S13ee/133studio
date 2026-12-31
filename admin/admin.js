@@ -1,5 +1,6 @@
 // 133studio 관리자. config.js 의 key 가 비어 있으면 시안 모드(바꾼 내용은 이 화면 안에서만 남음)
 import { loadStats } from './sample.js';
+import { makeBoard } from './board.js';
 import { shape, fromDay, koreaToday } from './stats.js';
 const SB = globalThis.S133, DEMO = !SB?.key, sb = DEMO ? null : globalThis.supabase.createClient(SB.url, SB.key);
 const $ = s => document.querySelector(s), BASE = document.documentElement.dataset.base;
@@ -113,7 +114,7 @@ function place(id, to) {                           // 같은 분류 안에서 to
 /* ---------- 고치기 (작품·소개·연락처 공통: ed.v 를 고치다가 저장할 때 반영) ---------- */
 let ed = null;                                     // { kind, v, was, isNew }
 const start = (kind, v, isNew) => { ed = { kind, v: copy(v), was: JSON.stringify(v), isNew }; drawEdit(); view.scrollTop = 0; };
-const dirty = () => ed && JSON.stringify(ed.v) !== ed.was;
+const dirty = () => board.dirty() || (ed && JSON.stringify(ed.v) !== ed.was);
 const fld = (k, label, o = {}) => `<label class="f">${label}${o.hint ? `<small>${o.hint}</small>` : ''}${o.area ? `<textarea id="f-${k}" data-f="${k}">${esc(ed.v[k])}</textarea>` : `<input id="f-${k}" data-f="${k}" value="${esc(ed.v[k])}" ${o.attr || ''}>`}</label>`;
 const saveBar = (extra = '') => `<p class="err" id="err" role="alert"></p><div class="bar"><button class="btn" data-act="save">저장</button><button class="btn line" data-act="cancel">취소</button><span class="hint" id="state"></span><span class="sp"></span>${extra}</div>`;
 // 칸마다 붙는 ↑ ↓ ✕ (k = 'text' 문단 | 'info' 항목 줄)
@@ -186,6 +187,7 @@ async function save() {
   toast(!DEMO ? '저장했습니다. 사이트에 바로 보입니다.' : FRAMED ? '저장했습니다. 사이트 보기를 누르면 바뀐 모습이 보입니다.' : '저장했습니다. (시안이라 실제 사이트는 그대로입니다)');
 }
 const leaveOk = async () => !dirty() || ask('저장하지 않은 내용이 있습니다. 저장하지 않고 나갈까요?', '나가기', '계속 고치기');
+const board = makeBoard({ view, sb, esc, ask, toast, leaveOk });
 async function upload(kind, files) {
   files = [...files]; if (!files.length || !ed) return; const E = ed; $('#err').textContent = '';
   let bad = '';
@@ -271,21 +273,21 @@ view.addEventListener('drop', e => { e.preventDefault(); mark(); const z = e.tar
 view.addEventListener('dragend', () => { dragId = null; mark(); view.querySelectorAll('.drag').forEach(x => x.classList.remove('drag')); });
 
 /* ---------- 화면 이동 ---------- */
-const PAGES = ['works', 'about', 'contact', 'stats'], page = () => PAGES.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'works';
+const PAGES = ['works', 'about', 'contact', 'board', 'stats'], page = () => PAGES.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'works';
 let here = '';
 function route() {
   if ($('#app').hidden) return;
-  here = page(); ed = null; $('#tip').classList.remove('on'); $('#toast').classList.remove('on');
+  here = page(); ed = null; board.reset(); $('#tip').classList.remove('on'); $('#toast').classList.remove('on');
   document.querySelectorAll('#nav a').forEach(a => a.hash === '#' + here ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  ({ works: drawWorks, about: () => start('about', about), contact: () => start('contact', contact), stats: drawStats })[here]();
+  ({ works: drawWorks, about: () => start('about', about), contact: () => start('contact', contact), board: board.draw, stats: drawStats })[here]();
   view.scrollTop = 0;
 }
 $('#nav').addEventListener('click', async e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); if (!await leaveOk()) return; if (location.hash === a.hash) route(); else location.hash = a.hash; });
-addEventListener('hashchange', async () => { if (page() === here && !ed) return; if (dirty()) { const to = location.hash; history.replaceState(null, '', '#' + here); if (!await leaveOk()) return; ed = null; history.replaceState(null, '', to); } route(); });
+addEventListener('hashchange', async () => { if (page() === here && !ed) return; if (dirty()) { const to = location.hash; history.replaceState(null, '', '#' + here); if (!await leaveOk()) return; ed = null; board.reset(); history.replaceState(null, '', to); } route(); });
 addEventListener('beforeunload', e => { if (dirty()) e.preventDefault(); });
 // 사이트로: 보고 있던 화면에 맞는 곳으로 (작품 → 작품 목록, 소개 → About)
-document.querySelectorAll('.toSite').forEach(a => a.addEventListener('click', async e => { const h = $('#app').hidden ? '' : { works: cat === 'web' ? 'website' : 'work', about: 'about', contact: 'contact', stats: '' }[here];
-  e.preventDefault(); if (!await leaveOk()) return; if (ed) route();
+document.querySelectorAll('.toSite').forEach(a => a.addEventListener('click', async e => { const h = $('#app').hidden ? '' : { works: cat === 'web' ? 'website' : 'work', about: 'about', contact: 'contact', board: 'board', stats: '' }[here];
+  e.preventDefault(); if (!await leaveOk()) return; if (ed || board.dirty()) route();
   if (FRAMED) parent.postMessage({ go: 'site', hash: h }, '*'); else location.href = BASE + (h && '#' + h); }));
 if (DEMO) { document.querySelectorAll('.demoOnly').forEach(x => { x.hidden = FRAMED && x.matches('.demo'); }); $('#lgEmail').type = 'text'; $('#lgEmail').value = '예시 계정'; $('#lgPw').value = '--------'; $('#lgEmail').readOnly = $('#lgPw').readOnly = true; }
 const enter = on => { $('#login').hidden = on; $('#app').hidden = !on; if (on) { route(); view.focus(); } };
@@ -294,7 +296,7 @@ async function admit() {
   const { data, error } = await sb.rpc('s133_is_admin'); if (error) throw error;
   if (!data) { await sb.auth.signOut({ scope: 'local' }); return false; }
   await load(); try { localStorage.setItem('s133-admin', '1'); } catch {}
-  enter(true); tidy().catch(() => {}); return true;
+  enter(true); if (here !== 'board') board.count(); tidy().catch(() => {}); return true;
 }
 $('#loginForm').addEventListener('submit', async e => {
   e.preventDefault(); if (DEMO) return enter(true);
@@ -307,4 +309,4 @@ $('#loginForm').addEventListener('submit', async e => {
   b.disabled = false;
 });
 if (!DEMO) sb.auth.getSession().then(({ data }) => data.session && admit()).catch(() => {});
-$('#logout').addEventListener('click', async () => { if (!await leaveOk()) return; ed = null; if (!DEMO) await sb.auth.signOut({ scope: 'local' }); enter(false); });
+$('#logout').addEventListener('click', async () => { if (!await leaveOk()) return; ed = null; board.reset(); if (!DEMO) await sb.auth.signOut({ scope: 'local' }); enter(false); });

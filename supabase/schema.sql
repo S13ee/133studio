@@ -2,6 +2,7 @@
 -- 133studio 웹사이트 · Supabase 설정
 -- 이름은 모두 s133_ 로 시작합니다. 바이브포투(vft_)와 다른 앱의 표, 계정, 설정은 바꾸지 않습니다.
 -- SQL Editor 에 전체를 붙여 넣고 Run. 여러 번 실행해도 저장된 내용은 그대로입니다.
+-- 문의 게시판은 board.sql 에 있습니다. 이 파일을 다시 실행했으면 board.sql 도 이어서 다시 실행해 주세요.
 -- =====================================================================
 
 -- 1. 표 ---------------------------------------------------------------
@@ -165,5 +166,5 @@ end $$;
 notify pgrst, 'reload schema';
 
 -- 5. 확인: 아래 결과에 '준비 완료'가 나오면 성공입니다 -----------------
-select case when count(*) = 5 then '준비 완료' else '확인 필요' end as "결과", count(*) as "만든 표"
+select case when count(*) >= 5 then '준비 완료' else '확인 필요' end as "결과", count(*) as "만든 표"
 from pg_tables where schemaname = 'public' and tablename like 's133\_%';
