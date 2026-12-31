@@ -7,7 +7,8 @@ const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|kakaotalk-scrap|
 module.exports = async (req, res) => {
   const end = code => { res.statusCode = code; res.end(); }, H = req.headers, STATS_KEY = process.env.STATS_KEY;
   if (req.method !== 'POST') return end(405);
-  if (!/^https:\/\/(www\.)?133studio\.co\.kr$/.test(H.origin || '') || BOT.test(H['user-agent'] || 'bot') || !STATS_KEY || !SB.key) return end(204);
+  if (!/^https:\/\/(www\.)?133studio\.co\.kr$/.test(H.origin || '') || BOT.test(H['user-agent'] || 'bot')) return end(204);
+  if (!STATS_KEY || !SB.key) return end(503);                        // 설정이 빠졌을 때
   let b; try { b = typeof req.body === 'string' ? JSON.parse(req.body) : req.body; } catch { return end(400); }
   if (!b || !/^[a-z0-9-]{1,45}$/.test(b.p)) return end(400);
   const ip = H['x-real-ip'] || String(H['x-forwarded-for'] || '').split(',')[0];
@@ -15,7 +16,7 @@ module.exports = async (req, res) => {
   try {
     const r = await fetch(SB.url + '/rest/v1/rpc/s133_track', { method: 'POST', headers: { apikey: SB.key, 'content-type': 'application/json' }, signal: AbortSignal.timeout(5000),
       body: JSON.stringify({ p_key: STATS_KEY, p_visitor, p_country: H['x-vercel-ip-country'] || '', p_region: H['x-vercel-ip-country-region'] || '', p_page: b.p, p_view: b.v === 1, p_secs: Math.round(Number(b.s)) || 0 }) });
-    if (!r.ok) console.error('visit', r.status, (await r.text()).slice(0, 200));
-  } catch (e) { console.error('visit', e.message); }
+    if (!r.ok) { console.error('visit', r.status, (await r.text()).slice(0, 200)); return end(502); }
+  } catch (e) { console.error('visit', e.message); return end(502); }
   end(204);
 };
