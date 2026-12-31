@@ -10,7 +10,7 @@ module.exports = async (req, res) => {
   if (!/^https:\/\/(www\.)?133studio\.co\.kr$/.test(H.origin || '') || BOT.test(H['user-agent'] || 'bot')) return end(204);
   if (!STATS_KEY || !SB.key) return end(503);                        // 설정이 빠졌을 때
   let b; try { b = typeof req.body === 'string' ? JSON.parse(req.body) : req.body; } catch { return end(400); }
-  if (!b || !/^[a-z0-9-]{1,45}$/.test(b.p)) return end(400);
+  if (!b || typeof b.p !== 'string' || !/^[a-z0-9-]{1,45}$/.test(b.p)) return end(400);
   const ip = H['x-real-ip'] || String(H['x-forwarded-for'] || '').split(',')[0];
   const p_visitor = createHmac('sha256', STATS_KEY).update(ip + '|' + H['user-agent']).digest('hex');
   try {

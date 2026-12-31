@@ -4,7 +4,7 @@
   let data = { notices: [], posts: [] }, shown = PAGE, cur = null, pw = '', opened = 0, busy = false;
   const el = (tag, text, cls) => { const x = document.createElement(tag); x.textContent = text; if (cls) x.className = cls; return x; };
   const open = d => { d.showModal(); d.querySelector('.pv').scrollTop = 0; };
-  const WHY = { limit: '오늘 할 수 있는 횟수를 넘었습니다. 내일 다시 하시거나 메일로 문의해 주세요.', wrong: '비밀번호가 맞지 않습니다.', spam: '등록하지 못했습니다. 잠시 뒤 다시 눌러 주세요. 계속 안 되면 메일로 문의해 주세요.', input: '빈칸이나 너무 긴 칸이 없는지 확인해 주세요.' };
+  const WHY = { setup: '게시판 설정이 아직 끝나지 않아 연결할 수 없습니다. 메일로 문의해 주세요.', limit: '오늘 할 수 있는 횟수를 넘었습니다. 내일 다시 하시거나 메일로 문의해 주세요.', wrong: '비밀번호가 맞지 않습니다.', spam: '등록하지 못했습니다. 잠시 뒤 다시 눌러 주세요. 계속 안 되면 메일로 문의해 주세요.', input: '빈칸이나 너무 긴 칸이 없는지 확인해 주세요.' };
   const call = async o => {
     let r, j; try { r = await fetch('/api/board/', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o) }); j = await r.json(); } catch {}
     if (r?.ok) return j; throw new Error(WHY[j?.error] || '연결하지 못했습니다. 잠시 뒤 다시 해 주세요. 계속 안 되면 메일로 문의해 주세요.');
