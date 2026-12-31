@@ -1,5 +1,6 @@
 // 문의 게시판: 글쓰기, 비밀글 열기, 자기 글 지우기. 사이트 → 이 서버 → Supabase
 // 비밀번호는 알아볼 수 없게 바꿔서 보내고, IP 주소는 하루 횟수를 세는 데만 바꾼 값으로 씀
+// 통계 열쇠 STATS_KEY 는 Vercel 환경 변수에만 둠. 공개 사이트(Production)와 확인용 화면(Preview) 양쪽에 있어야 하고, 바꾼 뒤에는 새로 배포해야 적용됨
 const { createHmac, randomBytes, scrypt, timingSafeEqual } = require('node:crypto');
 const { promisify } = require('node:util');
 const SB = require('../config.js');
