@@ -10,7 +10,8 @@ const view = $('#view');
 /* ---------- 내용: 사이트의 content.json 을 읽어 고치기 쉬운 모양으로 ---------- */
 const C = await fetch(BASE + 'content.json').then(r => r.json());
 const pic = s => /^(https?|blob):/.test(s) ? s : BASE + s;   // 저장된 주소 → 이 화면에서 여는 주소
-const toItem = (r, cat) => ({ id: r.img, cat, title: r.title, category: r.category || (cat === 'web' ? 'Website' : 'Poster'), client: r.client || '', summary: r.summary || '',
+const YEAR = '2026';                               // 연도 칸이 생기기 전에 저장한 작품의 연도
+const toItem = (r, cat) => ({ id: r.img, cat, title: r.title, year: r.year || YEAR, category: r.category || (cat === 'web' ? 'Website' : 'Poster'), client: r.client || '', summary: r.summary || '',
   scope: r.scope || (cat === 'web' ? '기획, UI 디자인, 개발, 배포' : ''), url: r.url || '', ar: r.ar || 1.6, bg: r.bg || '', dark: !!r.dark, fictional: !!r.fictional, show: true,
   img: `works/${r.img}.jpg`, thumb: `works/${r.img}_t.jpg`, more: (r.more || []).map(([name, ar, w, src]) => ({ name, ar, wide: !!w, src })) });
 let works = [...C.design.map(r => toItem(r, 'design')), ...C.web.map(r => toItem(r, 'web'))];
@@ -18,7 +19,7 @@ let about = { text: C.about.text.map(t => t.body), info: C.about.info.map(p => [
 let contact = { info: [['Email', C.contact.email], ['의뢰 안내', C.contact.note]] };
 // 사이트가 읽는 모양(content.json)으로
 const blobs = {};                                  // 새로 올린 이미지: 주소 → 파일
-const toSite = w => ({ img: w.id, src: w.img, thumb: w.thumb, title: w.title, category: w.category, client: w.client, summary: w.summary, scope: w.scope, url: w.url || undefined, ar: w.ar, bg: w.bg, dark: w.dark, fictional: w.fictional, more: w.more.map(m => [m.name, m.ar, m.wide ? 'w' : '', m.src]) });
+const toSite = w => ({ img: w.id, src: w.img, thumb: w.thumb, title: w.title, year: w.year, category: w.category, client: w.client, summary: w.summary, scope: w.scope, url: w.url || undefined, ar: w.ar, bg: w.bg, dark: w.dark, fictional: w.fictional, more: w.more.map(m => [m.name, m.ar, m.wide ? 'w' : '', m.src]) });
 const siteContent = () => ({ about: { text: about.text.map(body => ({ body })), info: about.info }, contact, design: works.filter(w => w.show && w.cat === 'design').map(toSite), web: works.filter(w => w.show && w.cat === 'web').map(toSite) });
 const FRAMED = parent !== self;
 
@@ -28,7 +29,7 @@ const BUCKET = 's133-files';
 async function load() {
   const { data, error } = await sb.from('s133_content').select('data,updated_at').eq('key', 'admin').maybeSingle();
   if (error) throw error;
-  if (data) { ({ works, about, contact } = data.data); seen = data.updated_at; }
+  if (data) { ({ works, about, contact } = data.data); works = works.map(w => ({ ...w, year: w.year || YEAR })); seen = data.updated_at; }
 }
 async function push() {                            // 새 이미지를 올리고, 관리자용과 공개용 내용을 함께 저장
   if (DEMO) { if (FRAMED) parent.postMessage({ content: siteContent(), blobs }, '*'); return; }
@@ -93,7 +94,7 @@ function drawWorks() {
     <div class="tabs">${[['design', 'Design'], ['web', 'Website']].map(([k, t]) => `<button data-cat="${k}" aria-pressed="${k === cat}">${t}<small>${n(k)}</small></button>`).join('')}</div>
     <ul class="list">${L.map((w, i) => `<li draggable="true" data-id="${w.id}" class="${w.show ? '' : 'off'}">
       <span class="ord"><button class="ic" data-act="up" aria-label="${esc(w.title)} 위로" ${i ? '' : 'disabled'}>↑</button><button class="ic" data-act="down" aria-label="${esc(w.title)} 아래로" ${i < L.length - 1 ? '' : 'disabled'}>↓</button></span>
-      ${thumb(w)}<div class="nm"><b>${esc(w.title)}</b><span class="hint">${esc(w.category)}${w.fictional ? ' · 가상 프로젝트' : ''}</span></div>
+      ${thumb(w)}<div class="nm"><b>${esc(w.title)}</b><span class="hint">${esc(w.year)} · ${esc(w.category)}${w.fictional ? ' · 가상 프로젝트' : ''}</span></div>
       <button class="sw" role="switch" data-act="show" aria-checked="${w.show}" aria-label="${esc(w.title)} 사이트에 공개"><i></i>${w.show ? '공개' : '숨김'}</button>
       <button class="btn line go" data-act="edit">수정</button></li>`).join('')}</ul>
     ${L.length ? '' : '<p style="padding:24px 0">아직 작품이 없습니다. 오른쪽 위의 작품 추가를 눌러 주세요.</p>'}
@@ -128,7 +129,8 @@ const DRAW = {
       <label class="pick" data-drop="cover">${v.img ? `<img src="${esc(pic(v.img))}" alt="대표 이미지">` : ''}<span><b>${v.img ? '대표 이미지 바꾸기' : '대표 이미지 고르기'}</b>누르거나 사진을 여기로 끌어 오세요. 큰 사진은 웹용 크기로 자동으로 줄입니다.${v.imgInfo ? `<br>줄인 크기: ${v.imgInfo}` : ''}</span><input type="file" id="f-cover" accept="image/*" data-up="cover"></label>
       ${fld('title', '제목')}
       ${fld('summary', '설명', { area: 1 })}
-      <div class="two">${fld('category', '종류', { hint: '예: Poster · Exhibition' })}${fld('client', '의뢰인', { hint: '사이트에는 Client로 표시' })}</div>
+      <div class="two">${fld('year', '연도', { hint: '작품을 만든 해', attr: 'inputmode="numeric" maxlength="4"' })}${fld('category', '종류', { hint: '예: Poster · Exhibition' })}</div>
+      ${fld('client', '의뢰인', { hint: '사이트에는 Client로 표시' })}
       ${fld('scope', '맡은 일', { hint: '사이트에는 Scope로 표시' })}
       ${web ? fld('url', '웹사이트 주소', { hint: '사이트에서 Visit를 누르면 열리는 곳', attr: 'inputmode="url" placeholder="https://"' }) : ''}
       <label class="chk"><input type="checkbox" id="f-fictional" data-f="fictional" ${v.fictional ? 'checked' : ''}>가상 프로젝트로 표시</label>
@@ -155,7 +157,7 @@ const DRAW = {
 };
 const dl = rows => `<dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
 const PV = {
-  work: v => `${v.img ? `<img src="${esc(pic(v.img))}" alt="">` : '<div class="none">대표 이미지</div>'}<h3>${esc(v.title || '제목')}</h3><p class="meta">2026 · ${esc(v.category)}${v.fictional ? ' · 가상 프로젝트' : ''}</p><p class="sum">${esc(v.summary)}</p>${dl([['Client', v.client], ['Scope', v.scope], ...(v.cat === 'web' && v.url ? [['Site', 'Visit ↗']] : [])])}${v.more.length ? `<div class="mini">${v.more.map(m => `<img class="${m.wide ? 'w' : ''}" src="${esc(pic(m.src))}" alt="${esc(m.name)}">`).join('')}</div>` : ''}`,
+  work: v => `${v.img ? `<img src="${esc(pic(v.img))}" alt="">` : '<div class="none">대표 이미지</div>'}<h3>${esc(v.title || '제목')}</h3><p class="meta">${esc(v.year)} · ${esc(v.category)}${v.fictional ? ' · 가상 프로젝트' : ''}</p><p class="sum">${esc(v.summary)}</p>${dl([['Client', v.client], ['Scope', v.scope], ...(v.cat === 'web' && v.url ? [['Site', 'Visit ↗']] : [])])}${v.more.length ? `<div class="mini">${v.more.map(m => `<img class="${m.wide ? 'w' : ''}" src="${esc(pic(m.src))}" alt="${esc(m.name)}">`).join('')}</div>` : ''}`,
   about: v => v.text.map(t => `<p>${esc(t)}</p>`).join('') + dl(v.info),
   contact: v => dl(v.info)
 };
@@ -167,6 +169,7 @@ async function save() {
   const v = ed.v, E = ed, old = { works, about, contact };
   if (ed.kind === 'work') {
     if (!v.title.trim()) return fail('제목을 적어 주세요.', '#f-title');
+    v.year = v.year.trim(); if (!/^(19|20)\d\d$/.test(v.year)) return fail('연도는 숫자 네 자리로 적어 주세요. 예: 2027', '#f-year');
     if (v.show && !v.img) return fail('공개하려면 대표 이미지가 필요합니다. 이미지를 고르거나 공개 표시를 꺼 주세요.', '#f-cover');
     if (v.cat === 'web' && v.url && !/^(https?:\/\/|\/)/.test(v.url)) return fail('웹사이트 주소는 https:// 로 시작해야 합니다.', '#f-url');
     works = ed.isNew ? [copy(v), ...works] : works.map(w => w.id === v.id ? copy(v) : w);
@@ -249,7 +252,7 @@ view.addEventListener('click', async e => {
   if (D.move) { const [k, i, d] = D.move.split(','), L = ed.v[k], a = +i, z = a + +d; [L[a], L[z]] = [L[z], L[a]]; drawEdit(); return view.querySelector(`[data-move="${k},${z},${d}"]:enabled`)?.focus(); }
   if (D.drop1) { const [k, i] = D.drop1.split(','), E = ed, L = E.v[k], x = L.splice(+i, 1)[0]; drawEdit(); return x.length && x.join?.('') !== '' ? toast('칸을 지웠습니다.', () => { if (ed === E) { L.splice(+i, 0, x); drawEdit(); } }) : null; }
   switch (D.act) {
-    case 'new': return start('work', { id: 'n' + Date.now(), cat, title: '', category: cat === 'web' ? 'Website' : 'Poster', client: '', summary: '', scope: '', url: '', fictional: false, show: true, img: '', thumb: '', more: [] }, true);
+    case 'new': return start('work', { id: 'n' + Date.now(), cat, title: '', year: String(koreaToday().getFullYear()), category: cat === 'web' ? 'Website' : 'Poster', client: '', summary: '', scope: '', url: '', fictional: false, show: true, img: '', thumb: '', more: [] }, true);
     case 'edit': return start('work', works.find(w => w.id === id));
     case 'up': case 'down': { const act = D.act; place(id, inCat().findIndex(w => w.id === id) + (act === 'up' ? -1 : 1)); return view.querySelector(`[data-id="${id}"] [data-act=${act}]:enabled`)?.focus(); }
     case 'show': { const w = works.find(w => w.id === id); if (!w.show && !w.img) return toast('공개하려면 대표 이미지가 필요합니다.'); return commit(works.map(x => x === w ? { ...w, show: !w.show } : x), w.show ? '사이트에서 숨겼습니다.' : '사이트에 공개했습니다.'); }
