@@ -471,7 +471,7 @@ function stepWorks() {
 requestAnimationFrame(function loop(now) { if (view === 'home') frame(now); else stepWorks(); requestAnimationFrame(loop); });
 
 /* ---------- 작업물 ---------- */
-// 내용은 content.json 에서. 선택 항목: text [['Background', '…'], …], credit '협업·촬영 등', more [['이름', '4/5', '' 또는 'w'(넓게), 'works/파일명.jpg'], …]
+// 내용은 content.json 에서. 선택 항목: year '2027'(없으면 2026), text [['Background', '…'], …], credit '협업·촬영 등', more [['이름', '4/5', '' 또는 'w'(넓게), 'works/파일명.jpg'], …]
 const toWork = (r, base, label) => ({ year: '2026', text: [], credit: '',
   thumb: `works/${r.img}_t.jpg`, ...base, ...r,
   imgs: [[label, String(r.ar || base.ar), 'w', r.src || `works/${r.img}.jpg`], ...(r.more || [])] });
@@ -485,7 +485,7 @@ const ph = (w, k, hero) => { const [label, ar, wide, src] = w.imgs[k];
 function renderCards() {
   const ids = listOf(curCat);
   track.innerHTML = ids.map(i => { const w = WORKS[i];
-    return `<article class="card${w.ar > 1 ? ' wide' : ''}" data-i="${i}" style="--ar:${w.ar}"><div class="thumb" style="background:${w.bg}"><img src="${esc(w.thumb)}" alt="${esc(w.title)}" loading="lazy"></div><h3>${esc(w.title)}</h3><p>${w.year} · ${esc(w.category)}${w.fictional ? ' · 가상 프로젝트' : ''}</p></article>`; }).join('');
+    return `<article class="card${w.ar > 1 ? ' wide' : ''}" data-i="${i}" style="--ar:${w.ar}"><div class="thumb" style="background:${w.bg}"><img src="${esc(w.thumb)}" alt="${esc(w.title)}" loading="lazy"></div><h3>${esc(w.title)}</h3><p>${esc(w.year)} · ${esc(w.category)}${w.fictional ? ' · 가상 프로젝트' : ''}</p></article>`; }).join('');
   barfill.style.width = (100 / Math.max(1, ids.length)) + '%';
   goal = cur = 0; track.scrollLeft = 0; stepWorks();
 }
@@ -510,7 +510,7 @@ function openWork(i) {
     <div class="d-head"><h2>${esc(w.title)}</h2><p>${esc(w.summary)}</p></div>
     <div class="d-body${w.imgs.length > 1 ? '' : ' solo'}">
       <div class="d-info">
-        <dl><dt>Year</dt><dd>${w.year}</dd>${w.client ? `<dt>Client</dt><dd>${esc(w.client)}</dd>` : ''}<dt>Category</dt><dd>${esc(w.category)}</dd>${w.scope ? `<dt>Scope</dt><dd>${esc(w.scope)}</dd>` : ''}${site}</dl>
+        <dl><dt>Year</dt><dd>${esc(w.year)}</dd>${w.client ? `<dt>Client</dt><dd>${esc(w.client)}</dd>` : ''}<dt>Category</dt><dd>${esc(w.category)}</dd>${w.scope ? `<dt>Scope</dt><dd>${esc(w.scope)}</dd>` : ''}${site}</dl>
         ${w.text.length ? `<div class="txt">${w.text.map(([h, p]) => `<p><b>${h}</b>${p}</p>`).join('')}</div>` : ''}
         ${w.credit ? `<p class="cred">${w.credit}</p>` : ''}
       </div>
