@@ -43,8 +43,8 @@
   form.onsubmit = e => {
     e.preventDefault();
     run($('#askBtn'), $('#askErr'), async () => {
-      const { id } = await call({ do: 'write', kind: form.kind.value, title: $('#qTitle').value, name: $('#qName').value, pw: $('#qPw').value, body: $('#qBody').value, contact: $('#qTel').value, agree: form.agree.value === 'yes', site: $('#qSite').value, took: Date.now() - opened });
-      form.reset(); opened = 0; $('#askNum').textContent = id + '번'; $('#askWrite').hidden = true; $('#askDone').hidden = false; ask.querySelector('.pv').scrollTop = 0; load();
+      const { id, mail } = await call({ do: 'write', kind: form.kind.value, title: $('#qTitle').value, name: $('#qName').value, pw: $('#qPw').value, body: $('#qBody').value, contact: $('#qTel').value, agree: form.agree.value === 'yes', site: $('#qSite').value, took: Date.now() - opened });
+      form.reset(); opened = 0; $('#askNum').textContent = id + '번'; $('#askMail').hidden = !mail; $('#askMail').textContent = mail === 'sent' ? '확인용: 알림 메일을 보냈습니다.' : `확인용: 알림 메일을 보내지 못했습니다. (${{ no_key: 'RESEND_API_KEY 없음', no_email: 'NOTIFY_EMAIL 없음', net: '메일 서비스 연결 실패', 401: '열쇠가 맞지 않음', 403: '열쇠 또는 받는 주소가 Resend 가입 메일과 다름', 429: '메일 발송 한도 초과' }[mail] || '메일 서비스 응답 ' + mail})`; $('#askWrite').hidden = true; $('#askDone').hidden = false; ask.querySelector('.pv').scrollTop = 0; load();
     });
   };
 
